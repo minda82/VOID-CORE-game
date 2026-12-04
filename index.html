@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#080910">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="VOID CORE">
+<link rel="manifest" href="manifest.json">
+<title>VOID CORE</title>
+<style>
+:root{--bg:#080910;--panel:#111522;--panel2:#171d2d;--line:#293248;--text:#f2f4fb;--muted:#8993aa;--cyan:#6ee7f2;--violet:#a78bfa;--gold:#f4cf82;--green:#83e6b0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif}
+body{background:radial-gradient(ellipse at 50% -15%,#202544 0%,#101421 34%,#080910 75%);min-height:100svh}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+.app{max-width:560px;margin:auto;min-height:100svh;padding:env(safe-area-inset-top) 17px calc(86px + env(safe-area-inset-bottom))}
+header{height:66px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff12}
+.logo{font-size:15px;font-weight:900;letter-spacing:.2em}.logo span{color:var(--cyan)}
+.tag{font-size:9px;letter-spacing:.16em;color:var(--muted)}
+.screen{display:none;padding:22px 0 10px}.screen.active{display:block;animation:fade .2s ease}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.eyebrow{font-size:9px;color:var(--cyan);letter-spacing:.2em;font-weight:800}
+h1{font-size:27px;letter-spacing:-.04em;margin:8px 0 4px}
+.muted{color:var(--muted);font-size:11px;line-height:1.7}
+.resource{margin-top:18px;padding:18px;border:1px solid #6ee7f244;border-radius:19px;background:linear-gradient(145deg,#18243a,#111522 70%);text-align:center}
+.res-label{font-size:10px;letter-spacing:.18em;color:#a7dce5}
+.amount{font-size:clamp(34px,10vw,48px);font-weight:900;letter-spacing:-.05em;margin:7px 0;color:#f7fbff;font-variant-numeric:tabular-nums}
+.rate{font-size:11px;color:var(--green)}
+.core-wrap{display:flex;justify-content:center;margin:18px 0 14px}
+.core{width:176px;height:176px;border-radius:50%;background:radial-gradient(circle at 50% 50%,#d8fdff 0 3%,#6ee7f2 5%,#386d9b 17%,#17284b 43%,#0d1425 65%);border:1px solid #8ef5ff88;box-shadow:0 0 24px #50dce866,0 0 70px #5979e044,inset 0 0 28px #b5faff55;position:relative;display:flex;align-items:center;justify-content:center;touch-action:manipulation;user-select:none;transition:transform .08s}
+.core:before,.core:after{content:"";position:absolute;border:1px solid #8cefff77;border-radius:50%;inset:-9px;transform:rotate(-25deg) scaleY(.36)}
+.core:after{inset:-18px;transform:rotate(38deg) scaleY(.28);border-color:#b49cff77}
+.core:active{transform:scale(.94);filter:brightness(1.3)}
+.core b{font-size:10px;letter-spacing:.25em;text-shadow:0 0 12px #fff}
+.tap-hint{text-align:center;font-size:10px;color:var(--muted);letter-spacing:.12em}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:17px}
+.metric{background:#111522;border:1px solid var(--line);border-radius:13px;padding:11px 8px;text-align:center}
+.metric strong{display:block;font-size:17px}.metric small{font-size:8px;color:var(--muted);letter-spacing:.12em}
+.tabs{position:fixed;z-index:5;bottom:0;left:50%;transform:translateX(-50%);width:min(560px,100%);padding:9px 12px calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:space-around;background:#090c14ed;backdrop-filter:blur(18px);border-top:1px solid #ffffff12}
+.tab{background:none;color:#78839a;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:9px;padding:4px 17px}.tab span{font-size:18px}.tab.active{color:var(--cyan)}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:22px 0 10px}.section-head b{font-size:13px}.section-head small{font-size:9px;color:var(--muted);letter-spacing:.12em}
+.upgrade-list{display:flex;flex-direction:column;gap:9px}
+.item{display:flex;align-items:center;gap:11px;padding:13px;background:linear-gradient(145deg,#171d2c,#10141f);border:1px solid var(--line);border-radius:15px}
+.item-icon{width:40px;height:40px;border-radius:12px;background:#202c42;display:grid;place-items:center;font-size:19px;flex-shrink:0}
+.item-info{flex:1;min-width:0}.item-info b{font-size:12px;display:block}.item-info small{display:block;color:var(--muted);font-size:9px;margin-top:4px;line-height:1.4}
+.buy{background:linear-gradient(110deg,#75e6ee,#9e9bff);color:#081018;border-radius:10px;padding:10px 11px;font-size:10px;font-weight:900;min-width:78px}
+.buy:disabled{background:#282f40;color:#68738a}
+.pill{border:1px solid #39445d;color:#aab4c9;border-radius:20px;padding:6px 9px;font-size:9px}
+.panel{padding:16px;background:#111522;border:1px solid var(--line);border-radius:17px;margin-top:12px}
+.panel h3{margin:0 0 7px;font-size:14px}.panel p{margin:0;color:var(--muted);font-size:10px;line-height:1.7}
+.progress{height:6px;background:#293248;border-radius:8px;overflow:hidden;margin-top:12px}.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--violet));width:0%}
+.primary{width:100%;padding:14px;border-radius:13px;background:linear-gradient(100deg,#70e4ee,#9b91ff);color:#091019;font-size:12px;font-weight:900;margin-top:12px}
+.secondary{width:100%;padding:13px;border:1px solid #3a4560;background:#171d2c;border-radius:13px;margin-top:9px;font-size:11px}
+.toast{position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-15px);opacity:0;background:#202b42;border:1px solid #6ee7f277;border-radius:12px;padding:10px 14px;font-size:11px;z-index:9;transition:.2s;pointer-events:none;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}
+.float{position:fixed;pointer-events:none;color:var(--cyan);font-weight:900;font-size:17px;z-index:8;animation:float .7s ease-out forwards}@keyframes float{to{opacity:0;transform:translateY(-55px) scale(1.2)}}
+.offline{display:none;margin-top:12px;padding:12px;border-radius:12px;background:#20342f;border:1px solid #83e6b055;color:#a9f3ca;font-size:10px;line-height:1.6}
+
+.dev-trigger{background:none;color:inherit;padding:0;border:0;font:inherit;letter-spacing:inherit}
+.dev-modal{position:fixed;inset:0;z-index:20;background:#03050bdc;backdrop-filter:blur(12px);display:none;align-items:flex-end;justify-content:center;padding:14px}
+.dev-modal.open{display:flex}
+.dev-sheet{width:min(560px,100%);max-height:88svh;overflow:auto;background:linear-gradient(145deg,#1a2031,#0c101a);border:1px solid #8c78d455;border-radius:22px;padding:18px}
+.dev-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.dev-head b{font-size:14px;letter-spacing:.12em;color:#d6c5ff}
+.dev-close{background:#252c3e;border:1px solid #414b64;border-radius:10px;padding:8px 12px}
+.dev-field{width:100%;background:#080c15;border:1px solid #3a4560;border-radius:11px;padding:13px;color:#f2f4fb;font-size:14px;margin:8px 0}
+.dev-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.dev-action{padding:13px 9px;border-radius:11px;background:#24233a;border:1px solid #6c5ba4;color:#e9e1ff;font-size:11px;font-weight:800}
+.dev-action:active{filter:brightness(1.3)}
+.dev-note{font-size:9px;color:#9aa4bb;line-height:1.6;margin-top:12px}
+
+
+.character-card{margin-top:18px;padding:13px;border:1px solid #6ee7f244;border-radius:19px;background:linear-gradient(135deg,#17233a,#111522 68%);display:grid;grid-template-columns:112px 1fr;gap:13px;align-items:center;overflow:hidden;position:relative}
+.character-card:after{content:"";position:absolute;width:150px;height:150px;border:1px solid #8cefff22;border-radius:50%;right:-65px;top:-80px;pointer-events:none}
+.character-art{width:112px;height:142px;object-fit:cover;object-position:50% 14%;border-radius:13px;background:#101827;border:1px solid #8cefff55}
+.character-name{font-size:18px;font-weight:900;letter-spacing:.04em;margin:4px 0}
+.character-role{font-size:9px;letter-spacing:.13em;color:var(--cyan);font-weight:800}
+.character-quote{font-size:10px;line-height:1.6;color:#b8c4d8;margin:7px 0}
+.character-bonus{font-size:10px;color:var(--green);font-weight:800}
+.character-talk{margin-top:9px;padding:8px 11px;border-radius:10px;background:#24324a;border:1px solid #526b8e;color:#dffaff;font-size:10px;font-weight:800}
+.character-dialog{display:none;margin-top:8px;padding:10px;border-radius:11px;background:#0b1220;border:1px solid #35445f;color:#cbd9ee;font-size:10px;line-height:1.7}
+.character-dialog.show{display:block}
+@media(max-width:360px){.character-card{grid-template-columns:92px 1fr}.character-art{width:92px;height:128px}}
+
+
+.character-roster{margin-top:14px;padding:14px;border:1px solid #293b57;border-radius:17px;background:#0e1421}
+.roster-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.roster-head b{font-size:12px}.roster-head small{font-size:9px;color:var(--muted)}
+.roster-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.roster-unit{background:#151c2b;border:1px solid #303b53;border-radius:12px;padding:7px 5px;text-align:center;min-width:0}
+.roster-unit.selected{border-color:#79e8f5;box-shadow:0 0 0 1px #79e8f533,inset 0 0 18px #55d8e411}
+.roster-unit img{width:100%;height:82px;object-fit:cover;object-position:50% 20%;border-radius:8px;background:#0a0e18}
+.roster-unit b{display:block;font-size:10px;margin-top:5px}.roster-unit small{display:block;font-size:8px;color:#9da9c0;margin-top:3px;line-height:1.35}
+.roster-unit em{display:block;font-size:8px;color:#8ee7c0;font-style:normal;margin-top:4px}
+.character-card{grid-template-columns:112px 1fr}
+
+
+.character-growth{margin-top:10px;padding:12px;border:1px solid #35425d;border-radius:13px;background:#0b111d}
+.growth-top{display:flex;justify-content:space-between;align-items:center;font-size:10px}
+.growth-top b{color:#e8edff}.growth-top span{color:#b7a2ff;font-weight:800}
+.growth-label{display:flex;justify-content:space-between;font-size:8px;color:#95a2bb;margin-top:9px}
+.growth-bar{height:6px;border-radius:9px;background:#283148;overflow:hidden;margin-top:5px}
+.growth-bar i{display:block;height:100%;background:linear-gradient(90deg,#65dce9,#b18cff);width:0%}
+.growth-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
+.growth-btn{background:#202b41;border:1px solid #526486;color:#e8efff;border-radius:9px;padding:10px 5px;font-size:9px;font-weight:800}
+.growth-btn:disabled{opacity:.38}
+.story-modal{position:fixed;inset:0;z-index:30;background:#03050be8;display:none;align-items:center;justify-content:center;padding:20px}
+.story-modal.open{display:flex}
+.story-box{width:min(480px,100%);padding:20px;border-radius:20px;border:1px solid #8b78ce88;background:linear-gradient(145deg,#1a2033,#0b101a);box-shadow:0 0 45px #8c72d533}
+.story-box h3{margin:5px 0 12px;font-size:18px}.story-box p{font-size:12px;line-height:1.9;color:#c6d0e4;white-space:pre-line}
+.story-box button{width:100%;margin-top:10px;padding:12px;border-radius:10px;background:#283451}
+
+
+.character-expansion{margin-top:14px;padding:14px;border:1px solid #3b4261;border-radius:16px;background:linear-gradient(145deg,#171b30,#0c111c)}
+.expansion-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.expansion-title b{font-size:12px}.expansion-title small{font-size:9px;color:#9da8bf}
+.summon-box{padding:12px;border-radius:12px;background:#111a2a;border:1px solid #435173}
+.summon-box p{margin:5px 0 0;color:#9da8bf;font-size:9px;line-height:1.6}
+.summon-result{display:none;margin-top:10px;padding:12px;border:1px solid #8f7be8;border-radius:12px;background:#211d3b;text-align:center}
+.summon-result.show{display:block;animation:fade .25s}
+.summon-result strong{display:block;font-size:18px;color:#e3d6ff;margin:5px}
+.rarity{display:inline-block;border-radius:20px;padding:3px 7px;font-size:8px;font-weight:900;letter-spacing:.1em;background:#27354b;color:#b9eaff}
+.rarity.ssr{background:#44341f;color:#ffe0a0}.rarity.sr{background:#34264f;color:#d6b5ff}
+.character-extra-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.extra-card{padding:10px;background:#111725;border:1px solid #303b53;border-radius:12px}
+.extra-card b{font-size:10px;display:block}.extra-card small{font-size:8px;color:#99a5bc;line-height:1.5;display:block;margin-top:4px}
+.extra-card button{width:100%;margin-top:8px;padding:8px 5px;border-radius:8px;background:#293451;border:1px solid #526486;font-size:9px}
+.extra-card button:disabled{opacity:.35}
+.skill-list{display:flex;flex-direction:column;gap:7px;margin-top:9px}
+.skill-row{display:flex;align-items:center;gap:8px;padding:9px;background:#111725;border:1px solid #303b53;border-radius:10px}
+.skill-row div{flex:1}.skill-row b{font-size:9px}.skill-row small{display:block;font-size:8px;color:#9da8bf;margin-top:3px}
+.skill-row button{padding:8px;border-radius:8px;background:#293451;font-size:8px}
+.skill-row button:disabled{opacity:.35}
+
+
+.collection-panel{margin-top:12px;padding:13px;border:1px solid #3a4560;border-radius:15px;background:#0d1421}
+.collection-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}
+.collection-card{padding:8px 5px;text-align:center;border:1px solid #303b53;border-radius:10px;background:#151c2b}
+.collection-card img{width:100%;height:72px;object-fit:cover;object-position:50% 18%;border-radius:7px}
+.collection-card b{display:block;font-size:9px;margin-top:5px}
+.collection-card small{display:block;color:#9da8bf;font-size:8px;margin-top:3px}
+.collection-card.locked img{filter:grayscale(1) brightness(.35)}
+.limit-row{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px;background:#111725;border:1px solid #303b53;border-radius:11px}
+.limit-stars{display:flex;gap:3px;color:#f4cf82;font-size:13px;letter-spacing:1px}
+.limit-info{flex:1}.limit-info b{font-size:10px;display:block}.limit-info small{font-size:8px;color:#9da8bf}
+.limit-row button{background:#293451;border:1px solid #526486;border-radius:9px;padding:9px;font-size:9px}
+.limit-row button:disabled{opacity:.35}
+.event-card{margin-top:12px;padding:14px;border-radius:15px;background:linear-gradient(135deg,#20233e,#111725);border:1px solid #6d64a2}
+.event-card h3{font-size:13px;margin:5px 0}.event-card p{font-size:9px;color:#aeb8cc;line-height:1.6;margin:0}
+.event-task{display:flex;align-items:center;gap:8px;margin-top:9px;padding:9px;border-radius:10px;background:#0d1320;border:1px solid #343d57}
+.event-task div{flex:1}.event-task b{font-size:9px}.event-task small{display:block;color:#9da8bf;font-size:8px;margin-top:3px}
+.event-task button{padding:8px 9px;border-radius:8px;background:#2a3551;font-size:8px}
+.event-task button:disabled{opacity:.35}
+
+
+.v08-panel{margin:12px 0;padding:14px;border:1px solid #3b4261;border-radius:16px;background:linear-gradient(145deg,#171b30,#0c111c)}
+.boss-visual{height:92px;border-radius:12px;background:radial-gradient(circle at 50% 40%,#a53e83 0,#542c67 24%,#17152d 65%,#0c101b 100%);display:grid;place-items:center;font-size:42px;text-shadow:0 0 22px #ff77c9;margin:10px 0}
+.boss-top{display:flex;justify-content:space-between;align-items:center;font-size:10px}
+.boss-bar{height:10px;background:#2b3047;border-radius:12px;overflow:hidden;margin-top:8px}
+.boss-bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ec6aa7,#a78bfa);transition:width .2s}
+.boss-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.boss-actions button,.equip-buy{padding:11px 8px;border-radius:10px;background:#293451;border:1px solid #59658a;font-size:10px;font-weight:800}
+.boss-actions button:disabled,.equip-buy:disabled{opacity:.35}
+.equip-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.equip-card{padding:11px;border:1px solid #303b53;border-radius:12px;background:#111725}
+.equip-card .equip-icon{font-size:22px}.equip-card b{display:block;font-size:10px;margin-top:4px}.equip-card small{display:block;color:#9da8bf;font-size:8px;line-height:1.5;margin-top:4px}
+.equip-card button{width:100%;margin-top:8px;padding:8px;border-radius:8px;background:#293451;font-size:9px}
+.chapter-card{padding:13px;border-radius:13px;background:linear-gradient(120deg,#241b3b,#111725);border:1px solid #6e5da0;margin-top:10px}
+.chapter-card b{font-size:11px}.chapter-card p{font-size:9px;line-height:1.7;color:#b4bfd4}
+
+
+.v09-banner{margin:12px 0;padding:14px;border:1px solid #7963b8;border-radius:16px;background:linear-gradient(120deg,#271b43,#101725 70%);display:flex;gap:12px;align-items:center}
+.v09-banner img{width:96px;height:88px;object-fit:cover;object-position:50% 22%;border-radius:11px;border:1px solid #a78bfa66}
+.v09-banner b{font-size:12px;display:block}.v09-banner small{font-size:9px;color:#c0b5df;line-height:1.5;display:block;margin-top:5px}
+.v09-boss-select,.weapon-options{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-top:10px}
+.v09-boss-choice,.weapon-option{padding:9px;border:1px solid #39445d;background:#111725;border-radius:10px;text-align:left;font-size:9px}
+.v09-boss-choice.active,.weapon-option.active{border-color:#b69aff;background:#241d3d}
+.v09-boss-choice small,.weapon-option small{color:#9da8bf;font-size:8px}
+.ult-meter{height:8px;border-radius:9px;background:#293248;overflow:hidden;margin-top:8px}.ult-meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#6ee7f2,#c084fc,#f4cf82)}
+.ult-btn{width:100%;margin-top:9px;padding:12px;border-radius:10px;background:linear-gradient(100deg,#6d4ba8,#a78bfa);font-weight:900;font-size:10px;color:white}.ult-btn:disabled{opacity:.35;filter:grayscale(.8)}
+.v09-gacha-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+.v09-result-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:9px}.v09-result-grid img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:7px;border:1px solid #9e8bce}
+.weapon-option b{display:block;font-size:10px}.weapon-option button{width:100%;margin-top:8px;padding:8px;border-radius:8px;background:#293451;font-size:9px}
+
+
+.v10-panel{margin:13px 0;padding:14px;border:1px solid #344663;border-radius:16px;background:linear-gradient(145deg,#151d2d,#0d121e)}
+.v10-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px}.v10-head b{font-size:12px}.v10-head small{font-size:8px;color:#93a2bd;letter-spacing:.12em}
+.v10-copy{font-size:9px;line-height:1.65;color:#9eabc1}.v10-controls{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:9px 0}
+.v10-controls button,.v10-toggle{padding:10px 6px;border-radius:10px;background:#171f30;border:1px solid #35445f;font-size:9px;font-weight:800;color:#bdc9dd}
+.v10-controls button.active,.v10-toggle.active{border-color:#8c7bd1;background:#292344;color:#eee7ff}.v10-toggle{width:100%;margin-top:8px}
+.v10-statline{display:flex;justify-content:space-between;gap:8px;font-size:9px;color:#a9b6ca;margin-top:8px}
+.v10-milestone{display:inline-block;color:#d6c8ff;border:1px solid #6e5ba2;background:#211b35;padding:2px 6px;border-radius:9px;font-size:8px;margin-top:5px}
+.v10-upgrade{padding:11px;border:1px solid #35435d;border-radius:12px;background:#101827;margin-top:8px}.v10-upgrade b{display:block;font-size:10px}.v10-upgrade small{display:block;color:#9daac0;font-size:8px;line-height:1.55;margin-top:4px}
+.v10-upgrade button{width:100%;padding:9px;border-radius:9px;background:#293451;border:1px solid #526487;margin-top:8px;font-size:9px;font-weight:800}.v10-upgrade button:disabled{opacity:.35}
+
+
+.v11-wrap{margin:12px 0;padding:13px;border:1px solid #34445e;border-radius:15px;background:linear-gradient(145deg,#151e30,#0d1320)}
+.v11-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.v11-title b{font-size:11px}.v11-title small{font-size:8px;color:#91a0ba;letter-spacing:.1em}
+.v11-desc{font-size:9px;color:#9eabc1;line-height:1.6}
+.v11-row{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #29364b}
+.v11-row b{font-size:9px}.v11-row small{display:block;font-size:8px;color:#9eabc1;margin-top:3px}
+.v11-row button{padding:8px 10px;background:#293451;border:1px solid #4a5b7c;border-radius:8px;font-size:8px;font-weight:800;white-space:nowrap}
+.v11-row button:disabled{opacity:.35}
+.v11-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
+.v11-stat{background:#101827;border:1px solid #2d3a52;border-radius:10px;padding:9px}
+.v11-stat b{display:block;font-size:12px}.v11-stat small{font-size:8px;color:#98a7bd}
+.v11-auto{width:100%;padding:10px;border:1px solid #7160a9;border-radius:9px;background:#27213e;color:#eee8ff;font-size:9px;font-weight:800;margin-top:8px}
+
+
+.v12-store-card{padding:14px;border:1px solid #34445e;border-radius:14px;background:linear-gradient(145deg,#172235,#0d1421);margin:10px 0}
+.v12-store-card h3{font-size:12px;margin:0 0 5px}.v12-store-card p{font-size:9px;color:#a7b4c9;line-height:1.6;margin:5px 0}
+.v12-store-card .v12-price{font-size:12px;font-weight:900;color:#e4dcff;margin:8px 0}
+.v12-store-card button{width:100%;padding:10px;border:1px solid #4a5b7c;border-radius:9px;background:#293451;color:#cbd5e8;font-weight:800;font-size:9px}
+.v12-store-card button:disabled{opacity:.45}
+.v12-note{padding:10px;border-radius:10px;background:#171d2b;color:#9eabc1;font-size:9px;line-height:1.6;margin:10px 0}
+.v12-prestige-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.v12-prestige-stat{background:#111a29;border:1px solid #2d3c55;border-radius:10px;padding:10px}
+.v12-prestige-stat b{display:block;font-size:14px}.v12-prestige-stat small{font-size:8px;color:#9eabc1}
+
+
+.v13-account{margin:12px 0;padding:14px;border:1px solid #354762;border-radius:15px;background:linear-gradient(145deg,#172337,#0d1420)}
+.v13-account h3{margin:0 0 6px;font-size:12px}.v13-account p{font-size:9px;line-height:1.6;color:#a5b3c8}
+.v13-account input{width:100%;box-sizing:border-box;margin:5px 0;padding:11px;border-radius:9px;border:1px solid #3a4b66;background:#0b1220;color:#eef2ff;font-size:12px}
+.v13-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
+.v13-actions button{padding:10px;border-radius:9px;border:1px solid #435574;background:#27354e;color:#e0e8f8;font-size:9px;font-weight:800}
+.v13-actions button:disabled{opacity:.35}
+.v13-status{padding:9px;border-radius:9px;background:#101b2c;color:#a9bad4;font-size:9px;line-height:1.6;margin-top:8px;overflow-wrap:anywhere}
+.v13-danger{border-color:#6b3d51!important;background:#2c1b29!important}
+
+@media(min-width:560px){.app{border-left:1px solid #ffffff0a;border-right:1px solid #ffffff0a}}
+
+.v14-social{border-color:rgba(150,130,255,.24)}
+.v14-actions{display:flex;gap:8px;margin:10px 0}
+.v14-actions button{flex:1}
+.v14-board{display:grid;gap:7px;margin-top:12px}
+.v14-rank{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:9px;padding:10px 12px;border:1px solid rgba(160,150,220,.16);border-radius:12px;background:rgba(20,20,38,.58)}
+.v14-rank:nth-child(1){border-color:rgba(231,201,125,.5);background:rgba(118,91,38,.12)}
+.v14-rank:nth-child(2){border-color:rgba(190,200,220,.35)}
+.v14-rank:nth-child(3){border-color:rgba(190,130,95,.35)}
+.v14-medal{font-weight:800;text-align:center;color:#c8baff}
+.v14-player{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.v14-score{font-size:12px;color:#bdb7dc;font-variant-numeric:tabular-nums}
+.v14-empty,.v14-footnote{font-size:11px;color:#9691ae;line-height:1.6}
+.v14-footnote{margin-top:10px}
+
+.v15-overdrive{margin:14px 0;padding:15px;border:1px solid rgba(167,139,250,.32);border-radius:18px;background:linear-gradient(145deg,rgba(44,39,76,.62),rgba(15,19,34,.9));box-shadow:inset 0 1px rgba(255,255,255,.04)}
+.v15-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.v15-top b{font-size:14px;letter-spacing:.03em}
+.v15-tag{font-size:9px;letter-spacing:.12em;color:#c8b7ff;border:1px solid rgba(167,139,250,.35);border-radius:99px;padding:5px 8px}
+.v15-meter{height:9px;border-radius:99px;background:#25243b;overflow:hidden;margin:13px 0 7px}
+.v15-meter i{display:block;width:0;height:100%;background:linear-gradient(90deg,#7c6be8,#70d9e9);box-shadow:0 0 12px #8b7bff;transition:width .2s}
+.v15-readout{display:flex;justify-content:space-between;font-size:10px;color:#b5b2ce}
+.v15-controls{display:flex;gap:8px;margin-top:12px}
+.v15-controls button{flex:1;min-height:38px;border-radius:10px;border:1px solid rgba(167,139,250,.32);background:#25213e;color:#eee9ff;font-weight:700;font-size:11px}
+.v15-controls button:disabled{opacity:.38}
+.v15-detail{font-size:10px;color:#9da6bd;margin-top:9px;line-height:1.6}
+
+.v16-synergy-panel{margin:12px 0;padding:14px;border:1px solid rgba(110,231,242,.2);border-radius:16px;background:linear-gradient(145deg,rgba(21,48,59,.48),rgba(17,21,34,.9))}
+.v16-synergy-total{font-size:13px;font-weight:800;color:#8ce8f0;margin:8px 0 10px}
+.v16-synergy{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid rgba(160,180,205,.1)}
+.v16-synergy b{font-size:11px;display:block}
+.v16-synergy small{font-size:9px;color:#8993aa;display:block;margin-top:3px}
+.v16-synergy strong{font-size:11px;color:#8e98ac;white-space:nowrap}
+.v16-synergy.complete strong{color:#83e6b0}
+.v16-synergy.complete b{color:#d9faff}
+
+.v17-evolve{display:block;margin-top:7px;width:100%;padding:7px 8px;border-radius:8px;border:1px solid rgba(244,207,130,.28);background:rgba(91,69,32,.22);color:#f2d69a;font-size:9px;font-weight:700;text-align:left}
+.v17-evolve:disabled{opacity:.38}
+
+.v18-tree-panel{margin:14px 0;padding:14px;border:1px solid rgba(167,139,250,.25);border-radius:16px;background:linear-gradient(145deg,rgba(39,33,68,.42),rgba(16,20,33,.92))}
+.v18-branch{padding:10px 0;border-bottom:1px solid rgba(160,160,200,.12)}
+.v18-branch:last-child{border-bottom:0}
+.v18-branch>b{font-size:12px;color:#d9d0ff}
+.v18-branch>small{display:block;color:#929ab1;font-size:9px;margin:3px 0 7px}
+.v18-ascension-panel{border-color:rgba(110,231,242,.25)}
+.v21-gate{margin-top:14px;padding:12px;border:1px solid rgba(112,205,225,.24);border-radius:13px;background:rgba(10,25,39,.55)}.v21-boss{padding:10px 0;border-top:1px solid rgba(150,180,210,.12)}.v21-boss-head{display:flex;justify-content:space-between;gap:8px;align-items:center}.v21-boss-head b{font-size:10px}.v21-boss-head span{font-size:8px;color:#9fe4ee}.v21-boss small{display:block;color:#95a5bd;font-size:8px;margin-top:4px}.v21-hp{height:7px;border-radius:99px;background:#252d40;overflow:hidden;margin-top:8px}.v21-hp i{display:block;height:100%;background:linear-gradient(90deg,#765fe0,#6bd7dd);transition:width .2s}.v21-attack{width:100%;margin-top:7px;padding:9px;border:1px solid #526a83;border-radius:8px;background:#203449;color:#e0f8ff;font-size:9px;font-weight:800}.v21-attack:disabled{opacity:.35}.v22-gear{margin-top:16px;padding-top:12px;border-top:1px solid rgba(150,180,210,.16)}.v22-gear-row{display:flex;align-items:center;gap:9px;padding:10px 0;border-top:1px solid rgba(150,180,210,.1)}.v22-gear-icon{width:32px;height:32px;display:grid;place-items:center;border-radius:9px;background:rgba(111,103,210,.16);color:#c9c2ff;font-size:18px}.v22-gear-info{flex:1;min-width:0}.v22-gear-info b{font-size:10px}.v22-gear-info small{display:block;color:#95a5bd;font-size:8px;margin-top:3px}.v22-gear-row button{font-size:8px;padding:8px;border:1px solid #526a83;border-radius:7px;background:#203449;color:#e0f8ff}.v22-gear-row button:disabled{opacity:.35}.v22-gear #dimensionMaterials{display:flex;gap:8px;flex-wrap:wrap;font-size:9px;color:#9fe4ee;margin:8px 0}</style>
+</head>
+<body>
+<div class="app">
+<header><div class="logo">VOID <span>CORE</span></div><div class="tag">INCREMENTAL ENGINE / 11</div></header>
+<section id="mine" class="screen active">
+<div class="eyebrow">THE CORE IS ALIVE</div><h1>虚空炉を起動せよ。</h1><div class="muted">タップでエネルギーを採掘。自動装置を増やして、無限に近い生産を目指そう。</div>
+<div class="v09-banner"><img src="assets/celeste.jpg" alt="新エージェント"><div><b>VOID CORE v2.1 — DIMENSIONAL RAID</b><small>次元粒子研究と高次元ボスゲートを拡張。深層の守護者を撃破して次元粒子を集めよう。</small></div></div>
+<div class="character-card">
+ <img class="character-art" id="activeCharacterArt" src="assets/lumina.png" alt="アクティブキャラクター">
+ <div>
+  <div class="character-role" id="activeCharacterRole">CORE COMPANION / 01</div>
+  <div class="character-name" id="activeCharacterName">ルミナ <span style="font-size:10px;color:#9ca9c1">LUMINA</span></div>
+  <div class="character-quote" id="activeCharacterQuote">「コアの鼓動を感じる？ ここから、すべてが始まるよ。」</div>
+  <div class="character-bonus" id="activeCharacterBonus">✦ 常時サポート：全生産 +5%</div>
+  <button class="character-talk" id="luminaTalk">キャラクターと話す</button>
+  <div class="character-dialog" id="luminaDialog">「焦らなくて大丈夫。小さな一歩も、いつか銀河を満たす力になるから。」</div>
+  <div class="character-growth">
+   <div class="growth-top"><b id="charLevel">Lv.1 · パートナーランク</b><span id="charAffinity">好感度 0</span></div>
+   <div class="growth-label"><span>育成経験値</span><span id="charXpText">0 / 100</span></div>
+   <div class="growth-bar"><i id="charXpBar"></i></div>
+   <div class="growth-label"><span>親密度</span><span id="charAffinityText">0 / 100</span></div>
+   <div class="growth-bar"><i id="charAffinityBar"></i></div>
+   <div class="growth-actions">
+    <button class="growth-btn" id="giftCharacter">✦ ギフトを贈る · 1,000</button>
+    <button class="growth-btn" id="characterStory">▣ 専用ストーリー</button>
+   </div>
+  </div>
+ </div>
+</div>
+<div class="character-roster">
+ <div class="roster-head"><b>パートナー選択</b><small>ACTIVE SUPPORT / 6 AGENTS</small></div>
+ <div class="roster-grid" id="characterRoster"></div>
+</div>
+<div class="character-expansion">
+ <div class="expansion-title"><b>✧ エージェント拡張ラボ</b><small>SUMMON / SKILL / COSTUME</small></div>
+ <div class="summon-box">
+  <div class="row" style="display:flex;justify-content:space-between;align-items:center">
+   <b style="font-size:11px">共鳴召喚</b><span class="pill">1回 · 10,000 ENERGY</span>
+  </div>
+  <p>コアの共鳴からパートナーの記憶を呼び起こす。獲得した共鳴片は育成経験値と好感度に変換されます。</p>
+  <button class="primary" id="summonBtn">✧ 1回召喚する · 10,000</button>
+<div class="v09-gacha-actions"><button class="secondary" id="summonTenBtn">10回召喚 · 90,000</button><button class="secondary" id="pityInfoBtn">提供割合・天井</button></div>
+<div class="muted" id="pityStatus" style="margin-top:8px">SSR確定まであと50回</div><div class="v09-result-grid" id="summonResultGrid"></div>
+  <div class="summon-result" id="summonResult"><small>RESONANCE COMPLETE</small><strong id="summonName">ルミナ</strong><span id="summonReward">共鳴片を獲得</span></div>
+ </div>
+ <div class="section-head"><b>衣装カスタマイズ</b><small>VISUAL STYLE</small></div>
+ <div class="character-extra-grid" id="costumeGrid"></div>
+ <div class="section-head"><b>固有スキルツリー</b><small>ACTIVE AGENT SKILLS</small></div>
+ <div class="muted">選択中のキャラクター専用スキル。育成レベルを上げて解放しよう。</div>
+ <div class="skill-list" id="skillList"></div>
+ <div class="section-head"><b>限界突破</b><small>LIMIT BREAK</small></div>
+ <div class="muted">召喚で集めた同キャラクターの共鳴片を使い、固有能力を強化する。</div>
+ <div class="limit-row">
+  <div class="limit-info"><b id="limitTitle">限界突破 ★☆☆☆☆</b><div class="limit-stars" id="limitStars">★☆☆☆☆</div><small id="fragmentCount">共鳴片 0 / 3</small></div>
+  <button id="limitBreakBtn">突破する</button>
+ </div>
+ <div class="section-head"><b>エージェント図鑑</b><small>COLLECTION</small></div>
+ <div class="muted" id="collectionSummary">発見したエージェント 0 / 6</div>
+ <div class="collection-grid" id="collectionGrid"></div>
+ <div class="section-head"><b>期間限定オペレーション</b><small>DAILY EVENT</small></div>
+ <div class="event-card">
+  <div class="eyebrow">TODAY'S OPERATION</div>
+  <h3 id="eventTitle">虚空炉の観測記録</h3>
+  <p id="eventDescription">本日の任務を達成して追加報酬を獲得しよう。</p>
+  <div id="eventTasks"></div>
+ </div>
+</div>
+<div class="resource"><div class="res-label">◆　VOID ENERGY　◆</div><div class="amount" id="energy">0</div><div class="rate" id="rate">+0 / 秒</div></div>
+<div class="core-wrap"><button class="core" id="core" aria-label="コアをタップ"><b>EXTRACT</b></button></div><div class="tap-hint">TAP THE CORE TO EXTRACT ENERGY</div>
+<div class="offline" id="offline"></div><div class="v10-copy" id="offlineInfo" style="margin-top:7px"></div>
+<div class="metrics">
+<div class="metric"><strong id="tapPower">1</strong><small>ENERGY / TAP</small></div>
+<div class="metric"><strong id="total">0</strong><small>LIFETIME</small></div>
+<div class="metric"><strong id="level">1</strong><small>CORE LEVEL</small></div>
+</div>
+<div class="v15-overdrive">
+ <div class="v15-top"><div><div class="eyebrow">CORE SYSTEM / 01</div><b>✧ コア・オーバードライブ</b></div><span class="v15-tag">ACTIVE BOOST</span></div>
+ <div class="v15-meter"><i id="overdriveBar"></i></div>
+ <div class="v15-readout"><span id="overdriveCharge">チャージ 0%</span><span id="overdriveState">充填中</span></div>
+ <div class="v15-controls"><button id="overdriveActivate" disabled>オーバードライブ起動</button><button id="overdriveUpgrade">炉心を強化</button></div>
+ <div class="v15-detail" id="overdriveDetail">発動中は全生産量が大幅上昇。生産とタップでチャージが進む。</div>
+</div>
+<div class="section-head"><b>クイック強化</b><small>QUICK BOOST</small></div>
+<div class="item"><div class="item-icon">✦</div><div class="item-info"><b>タップ出力を強化</b><small id="tapUpgradeDesc">次のタップ出力を2倍にする</small></div><button class="buy" id="tapUpgrade"></button></div>
+<div class="v10-panel">
+ <div class="v10-head"><b>⌘ オートメーション制御室</b><small>IDLE ENGINE</small></div>
+ <div class="v10-copy">施設の自動購入を有効にすると、エネルギーが貯まり次第、購入可能な施設を自動で増設する。</div>
+ <div class="v10-controls" id="buyModeControls"><button data-buy-mode="1" class="active">×1 購入</button><button data-buy-mode="10">×10 購入</button><button data-buy-mode="max">MAX 購入</button></div>
+ <button class="v10-toggle" id="autoBuyToggle">自動購入：OFF</button>
+ <div class="v10-statline"><span>自動購入対象</span><b id="autoBuyStatus">停止中</b></div>
+</div>
+<div class="v10-panel"><div class="v10-head"><b>✧ 生産マイルストーン</b><small>FACILITY SYNERGY</small></div>
+ <div class="v10-copy">同じ施設を増やすほど、その施設自身の生産効率が段階的に上昇する。</div><div id="milestoneSummary"></div></div>
+<div class="v16-synergy-panel"><div class="v11-title"><b>✦ 施設シナジー研究</b><small>PRODUCTION NETWORK</small></div><div class="v16-synergy-total" id="synergyTotal">シナジー総倍率 ×1.00</div><div id="synergyList"></div></div>
+<div class="v11-wrap"><div class="v11-title"><b>⚙ 施設専用強化</b><small>FACILITY MASTERY</small></div><div class="v11-desc">虚空結晶を使い、各施設の基礎生産を個別に強化する。</div><div id="facilityUpgradeList"></div></div>
+<div class="v11-wrap"><div class="v11-title"><b>∞ 無限研究所</b><small>ENDLESS RESEARCH</small></div><div class="v11-desc">エネルギーを消費して、レベル上限のない研究を進める。レベルが上がるほど費用も増加。</div><div id="endlessResearchList"></div></div>
+<div class="v11-wrap"><div class="v11-title"><b>▤ 生産統計</b><small>ECONOMY MONITOR</small></div><div id="v11Stats"></div></div>
+
+
+</section>
+<section id="shop" class="screen">
+<div class="eyebrow">COMBAT & EQUIPMENT</div>
+<h1>戦闘・装備ラボ</h1>
+<div class="muted">コアの力を武器に変え、虚空に潜む強敵へ挑もう。</div>
+<div class="v08-panel">
+ <div class="boss-top"><b>VOID RAID / BOSS 01</b><span class="pill" id="bossState">ACTIVE</span></div>
+ <h3 style="margin:8px 0 0;font-size:15px" id="bossName">侵蝕の竜・ネメシス</h3>
+ <div class="boss-visual" id="bossVisual">🐉</div>
+<div class="v09-boss-select" id="bossSelect"></div><div class="muted" id="elementHint" style="margin-top:8px"></div>
+<div class="boss-top" style="margin-top:12px"><span>ULTIMATE RESONANCE</span><b id="ultText">0%</b></div><div class="ult-meter"><i id="ultBar"></i></div><button class="ult-btn" id="ultimateBtn" disabled>✦ 必殺技を発動 · 100%</button>
+ <div class="boss-top"><span id="bossHpText">HP 100,000 / 100,000</span><span id="bossPhase">PHASE 1</span></div>
+ <div class="boss-bar"><i id="bossHpBar"></i></div>
+ <div class="muted" id="bossHint">タップで攻撃。撃破すると大量のエネルギーと共鳴片を獲得。</div>
+ <div class="boss-actions">
+  <button id="bossAttack">⚔ 攻撃する</button>
+  <button id="bossReset">ボス再召喚</button>
+ </div>
+</div>
+<div class="v08-panel">
+ <div class="section-head"><b>装備庫</b><small>WEAPON / RELIC</small></div>
+ <div class="muted">武器とレリックを強化して、採掘とボス戦を有利に進めよう。</div>
+ <div class="equip-grid" id="equipmentGrid"></div><div class="section-head"><b>武器選択</b><small>ARMORY</small></div><div class="weapon-options" id="weaponOptions"></div>
+</div>
+<div class="chapter-card">
+ <div class="eyebrow">MAIN STORY / CHAPTER 02</div>
+ <b>虚空の残響</b>
+ <p id="chapterText">ネメシスの侵蝕反応を追い、コアの奥に眠る記憶を探ろう。ボスを撃破すると次の記録が解放される。</p>
+ <button class="secondary" id="chapterRead">ストーリー記録を読む</button>
+</div>
+<div class="eyebrow" style="margin-top:22px">AUTOMATION</div><h1>自動生産施設</h1><div class="muted">購入すると、アプリを閉じている間もエネルギーを生産する。</div>
+<div class="section-head"><b>生産ユニット</b><small>BUY & GENERATE</small></div>
+<div class="upgrade-list" id="units"></div>
+<div class="section-head"><b>研究開発</b><small>PERMANENT BOOST</small></div>
+<div class="upgrade-list" id="research"></div>
+<div class="v18-tree-panel"><div class="v11-title"><b>⌘ 専門研究ツリー</b><small>STRATEGY MATRIX</small></div><p class="v11-desc">虚空結晶を使い、成長方針を選択。研究は転生後も保持される。</p><div id="researchTree"></div></div>
+</section>
+<section id="ascend" class="screen">
+<div class="eyebrow">BEYOND THE VOID</div><h1>特異点へ。</h1><div class="muted">蓄積したエネルギーを結晶化し、コアを再構築する。進行状況の一部をリセットする代わりに、永久的な生産倍率を獲得。</div>
+<div class="panel"><h3>✧　虚空結晶</h3><div class="amount" id="shards" style="font-size:34px;text-align:left">0</div><p>所持している永久強化素材</p></div>
+<div class="panel v18-ascension-panel"><h3>✦ 転生階級</h3><b id="prestigeRank" style="font-size:22px">コア観測者</b><p id="prestigeRankProgress" class="muted">次の階級まであと1回</p></div><div class="v12-prestige-grid"><div class="v12-prestige-stat"><b id="prestigeRun">0</b><small>今回の周回獲得量</small></div><div class="v12-prestige-stat"><b id="prestigeNext">1.00M</b><small>次の転生到達目標</small></div></div><div class="panel"><h3>特異点リセット</h3><p id="ascendInfo">今回の周回で獲得したエネルギーが一定量に達すると実行可能。実行すると施設・研究・所持エネルギーがリセットされます。</p><div class="progress"><i id="ascendBar"></i></div><button class="primary" id="ascendBtn" disabled>まだ到達していない</button></div>
+<div class="panel v18-ascension-panel"><h3>✧ 特異点専用施設</h3><p>転生回数に応じて解放される特殊設備。購入した設備は今回の周回中、全生産を支援する。</p><div id="ascensionFacilityList"></div></div>
+<div class="panel v20-dimension"><h3>◇ 次元粒子 <span id="dimensionParticles" style="float:right">0</span></h3><p>転生時に獲得できる高次元資源。次元研究に投資して、通常の強化を超えた成長を解放する。</p><p id="dimensionGainInfo" class="muted">今回の転生で獲得できる粒子：0</p><div id="dimensionResearch"></div><div class="v21-gate"><div class="v11-title"><b>⚔ 高次元ボスゲート</b><small>DIMENSIONAL RAID</small></div><p class="v11-desc">次元の深層に潜む守護者へ挑戦。攻撃力は現在のタップ出力と自動生産力に応じて上昇。撃破報酬は一度だけ獲得できます。</p><div id="dimensionBossList"></div><div class="v22-gear"><div class="v11-title"><b>◇ 次元装備工房</b><small>DIMENSIONAL GEAR</small></div><p class="v11-desc">守護者から得た素材と次元粒子で装備を製造・強化。装備は転生後も保持される。</p><div id="dimensionMaterials" class="v10-statline"></div><div id="dimensionGearList"></div></div></div></div><div class="panel"><h3>永久倍率</h3><p id="multiplier">全生産 ×1.00</p></div><div class="panel"><h3>永久研究アーカイブ</h3><p>虚空結晶を消費して、次の再構築後も残る強化を解放する。</p><div id="permanentUpgrades"></div><div class="v11-title" style="margin-top:14px"><b>✧ 転生スキルツリー</b><small>ASCENSION MASTERY</small></div><div id="prestigeSkillList"></div></div>
+</section>
+
+<section id="store" class="screen">
+ <div class="eyebrow">VOID CORE EXCHANGE</div><h1>コアストア</h1>
+ <div class="muted">ゲームを応援し、追加の虚空結晶を入手するためのストア。</div>
+ <div class="v12-note">現在はストア画面と商品IDの準備段階です。実際の決済は未接続のため、購入ボタンは有効になりません。決済の有効化にはiOSネイティブ版のStoreKit 2実装、App Store Connectの商品登録、サーバー検証が必要です。</div>
+ <div id="storeProducts"></div>
+ <button class="secondary" id="restorePurchases" disabled>購入を復元（iOS版連携待ち）</button>
+ <div class="v12-note">購入したゲーム内通貨は有効期限なしで保持される設計です。価格はApp Store Connectから取得し、ストア画面に表示します。</div>
+</section>
+
+
+<section id="account" class="screen">
+ <div class="eyebrow">PLAYER IDENTITY / CLOUD</div><h1>アカウント</h1>
+ <div class="muted">端末をまたいでVOID COREの進行状況を引き継ぐ。</div>
+ <div class="v13-account">
+  <h3>◇ プレイヤーアカウント</h3>
+  <p>メールアドレスで登録・ログイン。パスワードはクラウドサービス側で安全に管理され、このゲームのセーブデータには保存しない。</p>
+  <input id="accountEmail" type="email" autocomplete="email" placeholder="メールアドレス">
+  <input id="accountPassword" type="password" autocomplete="current-password" placeholder="パスワード（8文字以上）">
+  <div class="v13-actions">
+   <button id="accountSignup">新規登録</button>
+   <button id="accountLogin">ログイン</button>
+  </div>
+  <div class="v13-actions">
+   <button id="accountLogout" disabled>ログアウト</button>
+   <button id="accountResetPassword">パスワード再設定</button>
+  </div>
+  <div class="v13-status" id="accountStatus">未接続。Supabaseの設定後にアカウント機能を利用できます。</div>
+ </div>
+ <div class="v13-account">
+  <h3>☁ クラウドセーブ</h3>
+  <p>現在の端末のセーブとクラウドのセーブを比較してから同期する。自動で古いデータを上書きしない。</p>
+  <div class="v13-actions">
+   <button id="cloudUpload" disabled>クラウドへ保存</button>
+   <button id="cloudDownload" disabled>クラウドから復元</button>
+  </div>
+  <div class="v13-actions">
+   <button id="cloudCheck" disabled>同期状態を確認</button>
+   <button id="localExport">バックアップを書き出す</button>
+  </div>
+  <div class="v13-actions">
+   <button id="localImport">バックアップを読み込む</button>
+   <button id="localDelete" class="v13-danger">端末セーブを削除</button>
+  </div>
+  <input id="backupFile" type="file" accept="application/json,.json" style="display:none">
+  <div class="v13-status" id="cloudStatus">クラウド未接続。ローカルセーブはこのiPhone内に保存されます。</div>
+ </div>
+ <div class="v13-account v14-social">
+  <h3>✦ プレイヤープロフィール</h3>
+  <p>公開ランキングに表示するプレイヤー名を設定。メールアドレスは公開されません。</p>
+  <input id="playerName" type="text" maxlength="18" autocomplete="nickname" placeholder="プレイヤー名（2〜18文字）">
+  <button id="savePlayerName" disabled>プレイヤー名を保存</button>
+  <div class="v13-status" id="profileStatus">ログイン後にプロフィールを設定できます。</div>
+ </div>
+ <div class="v13-account v14-social">
+  <h3>♛ VOID CORE ランキング</h3>
+  <p>累計獲得エネルギーを基準にしたランキング。表示はログイン中のみ利用できます。</p>
+  <div class="v14-actions">
+   <button id="publishScore" disabled>スコアを更新</button>
+   <button id="refreshLeaderboard" disabled>ランキング更新</button>
+  </div>
+  <div class="v13-status" id="leaderboardStatus">Supabase設定後に利用できます。</div>
+  <div id="leaderboardList" class="v14-board"><div class="v14-empty">まだランキングを読み込んでいません。</div></div>
+  <div class="v14-footnote">※このバージョンのスコア送信はクライアント申告式の試験機能です。不正対策済みの公式競技ランキングではありません。</div>
+ </div>
+ <div class="v13-account">
+  <h3>データ保護について</h3>
+  <p>クラウド同期には通信環境とサービス設定が必要。同期前に必ずデータの日時を確認し、バックアップを保管してください。購入履歴・課金残高はこのセーブJSONでは管理しません。決済サーバーで別途管理する必要があります。</p>
+ </div>
+</section>
+
+<section id="stats" class="screen">
+<div class="eyebrow">YOUR ENGINE</div><h1>記録と実績</h1>
+<div class="metrics">
+<div class="metric"><strong id="statClicks">0</strong><small>TOTAL TAPS</small></div>
+<div class="metric"><strong id="statUnits">0</strong><small>UNITS OWNED</small></div>
+<div class="metric"><strong id="statPrestige">0</strong><small>SINGULARITIES</small></div>
+</div>
+<div class="section-head"><b>実績</b><small>ACHIEVEMENTS</small></div><div class="upgrade-list" id="achievements"></div>
+<button class="secondary" id="saveBtn">セーブを保存</button>
+<button class="secondary" id="resetBtn" style="color:#ff9caa">全データをリセット</button>
+</section>
+</div>
+<nav class="tabs">
+<button class="tab active" data-screen="mine"><span>◉</span>採掘</button>
+<button class="tab" data-screen="shop"><span>▦</span>施設</button>
+<button class="tab" data-screen="ascend"><span>✧</span>特異点</button>
+<button class="tab" data-screen="store"><span>◇</span>ストア</button><button class="tab" data-screen="account"><span>☁</span>アカウント</button><button class="tab" data-screen="stats"><span>◈</span>記録</button>
+</nav>
+
+<div class="story-modal" id="storyModal"><div class="story-box">
+ <div class="eyebrow">CHARACTER MEMORY / UNLOCKED</div>
+ <h3 id="storyTitle">記憶の断片</h3><p id="storyText"></p>
+ <button id="storyClose">閉じる</button>
+</div></div>
+
+<div id="adminGate" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(3,5,14,.96);backdrop-filter:blur(14px);padding:22px;overflow:auto">
+ <div style="max-width:460px;margin:8vh auto 0;border:1px solid #6d5bb4;border-radius:18px;background:linear-gradient(145deg,#17152b,#0b1020);padding:22px;box-shadow:0 20px 80px #000b">
+  <div class="eyebrow">RESTRICTED ACCESS / VOID CORE</div>
+  <h2 style="margin:8px 0 4px">管理者認証</h2>
+  <p class="muted">シークレット操作を検出しました。管理者パスワードを入力してください。</p>
+  <div id="adminPasswordStage">
+   <input id="adminPassword" type="password" autocomplete="off" placeholder="管理者パスワード" style="width:100%;margin:12px 0">
+   <button id="adminLogin" style="width:100%">認証する</button>
+  </div>
+  <div id="adminConsole" style="display:none">
+   <p style="color:#a78bfa;font-weight:700">ADMIN CONSOLE — ACCESS GRANTED</p>
+   <label class="muted" for="adminResource">追加する資源</label>
+   <select id="adminResource" style="width:100%;margin:7px 0 12px;background:#11182a;color:#fff;padding:12px;border:1px solid #39445d;border-radius:9px">
+    <option value="energy">エネルギー</option><option value="shards">虚空結晶</option><option value="dimensionParticles">次元粒子</option>
+    <option value="abyss">アビス核</option><option value="alter">オルタ片</option><option value="zero">ゼロ残滓</option>
+   </select>
+   <label class="muted" for="adminAmount">追加数量</label>
+   <input id="adminAmount" type="number" inputmode="decimal" min="0" step="any" placeholder="例：1000000" style="width:100%;margin:7px 0 12px">
+   <button id="adminGrant" style="width:100%">指定数量を追加</button>
+   <p id="adminStatus" class="muted" style="margin-top:10px"></p>
+  </div>
+  <div style="display:flex;gap:8px;margin-top:16px">
+   <button id="adminClose" style="flex:1;background:#252b3d">閉じる</button>
+   <button id="adminLogout" style="flex:1;background:#252b3d;display:none">ログアウト</button>
+  </div>
+  <p class="muted" style="font-size:11px;margin-top:14px">※この管理者機能は端末内セーブ用です。ブラウザ内に実装された認証のため、公開ゲームの不正防止には使えません。</p>
+ </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const $=id=>document.getElementById(id);
+const fmt=n=>{if(!isFinite(n))return '∞';if(n>=1e12)return (n/1e12).toFixed(2)+'T';if(n>=1e9)return (n/1e9).toFixed(2)+'B';if(n>=1e6)return (n/1e6).toFixed(2)+'M';if(n>=1e3)return (n/1e3).toFixed(2)+'K';return Math.floor(n).toLocaleString('ja-JP')};
+const units=[
+ {id:'drone',name:'採掘ドローン',icon:'⌁',base:15,rate:0.2,desc:'小型ドローンが微量のエネルギーを回収'},
+ {id:'extractor',name:'量子抽出機',icon:'◈',base:100,rate:1.5,desc:'安定したエネルギー抽出を行う装置'},
+ {id:'reactor',name:'暗黒炉',icon:'♨',base:750,rate:9,desc:'高密度の虚空エネルギーを生成'},
+ {id:'portal',name:'次元ゲート',icon:'◎',base:6000,rate:58,desc:'別次元からエネルギーを引き込む'},
+ {id:'star',name:'星喰い機関',icon:'✧',base:50000,rate:420,desc:'恒星のエネルギーを取り込む巨大機関'},
+ {id:'nebula',name:'星雲精製炉',icon:'☄',base:420000,rate:3100,desc:'星雲を圧縮し、濃縮エネルギーへ変換'},
+ {id:'dyson',name:'ダイソン球',icon:'◎',base:3800000,rate:28500,desc:'恒星系全体を覆い尽くす集積構造'},
+ {id:'voidwell',name:'虚無井戸',icon:'◉',base:42000000,rate:315000,desc:'空間の底から無尽蔵のエネルギーを汲み上げる'},
+ {id:'chronos',name:'時空炉心',icon:'⌛',base:520000000,rate:3900000,desc:'時間そのものを燃料へ変換する最終機関'}
+];
+const research=[
+ {id:'hands',name:'共鳴グローブ',icon:'✦',base:80,desc:'タップ出力 +100%',effect:'tap'},
+ {id:'automation',name:'自動化プロトコル',icon:'⌘',base:500,desc:'全施設の生産 +25%',effect:'prod'},
+ {id:'singularity',name:'虚空共鳴',icon:'✧',base:4000,desc:'全施設の生産 +100%',effect:'prod2'}
+];
+const fresh=()=>({energy:0,total:0,runTotal:0,clicks:0,tap:1,rateMult:1,owned:{drone:0,extractor:0,reactor:0,portal:0,star:0,nebula:0,dyson:0,voidwell:0,chronos:0},evolved:{drone:0,extractor:0,reactor:0,portal:0,star:0,nebula:0,dyson:0,voidwell:0,chronos:0},researchTree:{prod1:0,prod2:0,prod3:0,tap1:0,tap2:0,tap3:0,idle1:0,idle2:0,idle3:0},ascensionFacilities:{rift:0,echo:0,eternity:0},research:{hands:0,automation:0,singularity:0},shards:0,prestiges:0,activeChar:'lumina',characterData:{},equipment:{weapon:0,relic:0},boss:{hp:100000,maxHp:100000,defeated:0,id:'nemesis'},chapter:1,ultimate:0,summonCount:0,pitySSR:0,pitySR:0,weaponType:'astral',perma:{prod:0,tap:0,offline:0,reserve:0},autoBuy:false,buyMode:'1',autoTap:false,facilityUpgrades:{drone:0,extractor:0,reactor:0,portal:0,star:0,nebula:0,dyson:0,voidwell:0,chronos:0},prestigeSkills:{autoTap:0,global:0,offline:0},endless:{tap:0,prod:0,offline:0},sessionStarted:Date.now(),sessionEarned:0,last:Date.now(),best:0,overdriveCharge:0,overdriveLevel:0,overdriveUntil:0,overdriveUses:0,achievementClaims:[],dimensionParticles:0,dimensionResearch:{prod:0,tap:0,shards:0},dimensionBosses:{hp:[100000,100000000,1000000000000],claims:[]},dimensionMaterials:{abyss:0,alter:0,zero:0},dimensionGear:{core:0,edge:0,halo:0},redeemedCheatCodes:[]});
+let s={...fresh(),...(JSON.parse(localStorage.getItem('voidCoreSave')||'{}'))};s.overdriveCharge=Number(s.overdriveCharge)||0;s.overdriveLevel=Number(s.overdriveLevel)||0;s.overdriveUntil=Number(s.overdriveUntil)||0;s.overdriveUses=Number(s.overdriveUses)||0;s.runTotal=Number.isFinite(s.runTotal)?s.runTotal:(s.total||0);s.perma={...fresh().perma,...(s.perma||{})};s.autoBuy=!!s.autoBuy;s.buyMode=s.buyMode||'1';s.autoTap=!!s.autoTap;
+s.facilityUpgrades={drone:0,extractor:0,reactor:0,portal:0,star:0,nebula:0,dyson:0,voidwell:0,chronos:0,...(s.facilityUpgrades||{})};
+s.prestigeSkills={autoTap:0,global:0,offline:0,...(s.prestigeSkills||{})};
+s.endless={tap:0,prod:0,offline:0,...(s.endless||{})};s.dimensionParticles=Number(s.dimensionParticles)||0;s.dimensionResearch={prod:0,tap:0,shards:0,...(s.dimensionResearch||{})};s.dimensionBosses={hp:[100000,100000000,1000000000000],claims:[],...(s.dimensionBosses||{})};s.dimensionBosses.hp=[100000,100000000,1000000000000].map((v,i)=>Math.max(0,Number((s.dimensionBosses.hp||[])[i]??v)));s.dimensionBosses.claims=Array.isArray(s.dimensionBosses.claims)?s.dimensionBosses.claims:[];s.dimensionMaterials={abyss:0,alter:0,zero:0,...(s.dimensionMaterials||{})};s.dimensionGear={core:0,edge:0,halo:0,...(s.dimensionGear||{})};s.achievementClaims=Array.isArray(s.achievementClaims)?s.achievementClaims:[];s.redeemedCheatCodes=Array.isArray(s.redeemedCheatCodes)?s.redeemedCheatCodes:[];s.sessionStarted=s.sessionStarted||Date.now();s.autoTapCarry=s.autoTapCarry||0;s.sessionEarned=s.sessionEarned||0;s.owned={...fresh().owned,...(s.owned||{})};s.evolved={...fresh().evolved,...(s.evolved||{})};s.researchTree={...fresh().researchTree,...(s.researchTree||{})};s.ascensionFacilities={...fresh().ascensionFacilities,...(s.ascensionFacilities||{})};s.research={...fresh().research,...(s.research||{})};s.activeChar=s.activeChar||'lumina';s.characterData=s.characterData||{};['lumina','noir','scarlet','mizuha','ray','yoru'].forEach(id=>{if(!s.characterData[id])s.characterData[id]={level:1,xp:0,affinity:0,skills:{},costumes:['default'],costume:'default',fragments:0,limitBreak:0,discovered:true};});s.equipment=s.equipment||{weapon:0,relic:0};s.boss=s.boss||{hp:100000,maxHp:100000,defeated:0,id:'nemesis'};s.boss.id=s.boss.id||'nemesis';s.chapter=s.chapter||1;s.ultimate=s.ultimate||0;s.summonCount=s.summonCount||0;s.pitySSR=s.pitySSR||0;s.pitySR=s.pitySR||0;s.weaponType=s.weaponType||'astral';
+function cost(u){return Math.ceil(u.base*Math.pow(1.16,s.owned[u.id]))}
+function milestoneLevel(n){return n>=1000?7:n>=500?6:n>=250?5:n>=100?4:n>=50?3:n>=25?2:n>=10?1:0}
+function milestoneMult(n){return [1,1.25,1.5,2,3,4,6,10][milestoneLevel(n)]}
+function bulkCost(u,count){let total=0,owned=s.owned[u.id];for(let i=0;i<count;i++)total+=Math.ceil(u.base*Math.pow(1.16,owned+i));return total}
+function maxAffordable(u){let n=0,spent=0,owned=s.owned[u.id];while(n<10000){let c=Math.ceil(u.base*Math.pow(1.16,owned+n));if(spent+c>s.energy)break;spent+=c;n++}return n}
+function rCost(r){return Math.ceil(r.base*Math.pow(3,s.research[r.id]))}
+
+const characters=[
+ {id:'lumina',name:'ルミナ',en:'LUMINA',role:'虚空炉の案内人',rarity:'SSR',img:'assets/lumina.png',bonus:'全生産 +5%',quote:['「コアの鼓動を感じる？ ここから、すべてが始まるよ。」','「焦らなくて大丈夫。小さな一歩も、いつか銀河を満たす力になるから。」','「少し休んでも平気。自動装置たちがここを守ってくれるよ。」'],prod:1.05,tap:1,offline:8},
+ {id:'noir',name:'ノワール',en:'NOIR',role:'戦術補佐・生産強化',rarity:'SR',img:'assets/noir.jpg',bonus:'タップ出力 +50%',quote:['「効率よくいきましょう。無駄な動きは必要ありません。」','「あなたの一撃、悪くないわ。もっと研ぎ澄ませて。」'],prod:1,tap:1.5,offline:8},
+ {id:'scarlet',name:'スカーレット',en:'SCARLET',role:'攻勢オペレーター',rarity:'SSR',img:'assets/scarlet.jpg',bonus:'全生産 +20%',quote:['「さあ、加速するわよ。ついてこられる？」','「この熱量なら、限界だって超えられる。」'],prod:1.2,tap:1,offline:8},
+ {id:'mizuha',name:'ミズハ',en:'MIZUHA',role:'放置・自動化支援',rarity:'SR',img:'assets/mizuha.jpg',bonus:'放置上限 +4時間',quote:['「眠っている間も、装置たちは働いてくれるよ。」','「流れに身を任せて。エネルギーはちゃんと巡るから。」'],prod:1,tap:1,offline:12},
+ {id:'ray',name:'レイ',en:'RAY',role:'研究開発エンジニア',rarity:'SR',img:'assets/ray.jpg',bonus:'研究込み生産 +15%',quote:['「理論値を更新したよ。次はもっと先まで行ける。」','「データは嘘をつかない。成長は確実に進んでいる。」'],prod:1.15,tap:1,offline:8},
+ {id:'yoru',name:'ヨル',en:'YORU',role:'報酬・資源管理',rarity:'SSR',img:'assets/yoru.jpg',bonus:'獲得エネルギー +10%',quote:['「ふふ、思わぬ収穫がありそうな夜ね。」','「小さな蓄えも、いつか大きな宝物になるわ。」'],prod:1.1,tap:1,offline:8,gain:1.1},
+ {id:'celeste',name:'セレス',en:'CELESTE',role:'星詠みの守護者',rarity:'SSR',element:'light',img:'assets/celeste.jpg',bonus:'光属性ボスに特効',quote:['「星々の声が、あなたを導いているわ。」','「光は消えない。形を変えて、また輝くの。」'],prod:1.12,tap:1.08,offline:8},
+ {id:'kuroha',name:'クロハ',en:'KUROHA',role:'影刃の執行者',rarity:'SSR',element:'void',img:'assets/kuroha.jpg',bonus:'闇属性ボスに特効',quote:['「影はいつだって、光のすぐ隣にある。」','「一瞬で終わらせる。目を離さないで。」'],prod:1.05,tap:1.25,offline:8},
+ {id:'lilia',name:'リリア',en:'LILIA',role:'花冠の調律師',rarity:'R',element:'nature',img:'assets/lilia.jpg',bonus:'自然属性ボスに特効',quote:['「花が咲くように、力もゆっくり育てましょう。」','「大丈夫。ここには、まだ希望が残っているよ。」'],prod:1.18,tap:1,offline:10},
+ {id:'elias',name:'エリアス',en:'ELIAS',role:'氷晶の剣士',rarity:'SR',element:'ice',img:'assets/elias.jpg',bonus:'氷属性ボスに特効',quote:['「静寂の中でこそ、本当の音が聞こえる。」','「凍てつく刃で、道を切り開こう。」'],prod:1,tap:1.3,offline:8},
+ {id:'seraphina',name:'セラフィナ',en:'SERAPHINA',role:'聖域の審判者',rarity:'SSR',element:'light',img:'assets/seraphina.jpg',bonus:'必殺技ゲージ獲得 +20%',quote:['「審判の時ね。あなたの選択を見届けるわ。」','「祈りは力になる。さあ、進みましょう。」'],prod:1.15,tap:1.1,offline:8},
+ {id:'kai',name:'カイ',en:'KAI',role:'紅蓮の機巧師',rarity:'R',element:'fire',img:'assets/kai.jpg',bonus:'火属性ボスに特効',quote:['「準備はいい？派手にいこうぜ。」','「この熱量なら、限界だって溶かせる！」'],prod:1.08,tap:1.18,offline:8}
+];
+function activeCharacter(){return characters.find(c=>c.id===s.activeChar)||characters[0]}
+
+const characterStories={
+ lumina:{title:'ルミナ — はじまりの光',text:'「最初にこの炉を見つけたとき、私はひとりだったの。\nでも今は違う。あなたがコアに触れるたび、ここに新しい光が灯る。\n\nこの場所を、ふたりでどこまで広げられるか……楽しみだね。」'},
+ noir:{title:'ノワール — 静かな信頼',text:'「私はずっと、誰かに背中を預けることを避けてきた。\nでもあなたの判断を見ていると、不思議と任せてもいいと思える。\n\n……これからも、隣で戦術を考えさせて。」'},
+ scarlet:{title:'スカーレット — 限界の向こう',text:'「限界？ そんなもの、更新するためにあるのよ。\nあなたが諦めないなら、私も最後まで加速してあげる。\n\nさあ、次のステージへ行きましょう！」'},
+ mizuha:{title:'ミズハ — 眠らない流れ',text:'「静かな時間にも、エネルギーは巡っている。\n止まっているように見える水も、深いところでは流れ続けているの。\n\nあなたが休む時間も、私がこの炉を見守るね。」'},
+ ray:{title:'レイ — 未完成の理論',text:'「計算上は不可能だった。でも、あなたは結果を積み上げて証明した。\n理論は現実を説明するためにある。現実を縛るためじゃない。\n\n次の仮説も、一緒に検証しよう。」'},
+ yoru:{title:'ヨル — 夜に預けた願い',text:'「夜は、失くしたものを思い出す時間でもあるわ。\nでもこの炉の光は、まだ見ぬ明日まで照らしてくれる。\n\n今夜の成果も、大切にしまっておきましょう。」'},
+ celeste:{title:'セレス — 星の約束',text:'「星は遠くても、確かにそこにある。あなたが見上げる限り、道しるべは消えないわ。」'},
+ kuroha:{title:'クロハ — 影の誓い',text:'「私は誰かを守るために、影に身を置いた。今はあなたの隣で、その刃を振るう。」'},
+ lilia:{title:'リリア — 花の記憶',text:'「枯れた花も、土の中で次の季節を待っている。あなたの努力も、きっといつか花開くよ。」'},
+ elias:{title:'エリアス — 凍てつく心',text:'「氷の下にも流れはある。閉ざした心を溶かすのは、熱ではなく信頼なのかもしれない。」'},
+ seraphina:{title:'セラフィナ — 光の審判',text:'「正しさは一つではない。だからこそ、あなた自身の選択を信じて。」'},
+ kai:{title:'カイ — 紅蓮の設計図',text:'「失敗したって、改良すればいい。俺たちの未来は、まだ設計途中なんだからな！」'}
+};
+function charData(id){if(!s.characterData[id])s.characterData[id]={level:1,xp:0,affinity:0,skills:{},costumes:['default'],costume:'default',fragments:0,limitBreak:0,discovered:['lumina','noir','scarlet','mizuha','ray','yoru'].includes(id)};const d=s.characterData[id];d.skills=d.skills||{};d.costumes=d.costumes||['default'];d.costume=d.costume||'default';d.fragments=d.fragments||0;d.limitBreak=d.limitBreak||0;d.discovered=d.discovered!==false;return d}
+
+const costumeOptions=[
+ {id:'default',name:'ノーマル',filter:'none',cost:0},
+ {id:'moon',name:'ムーンライト',filter:'hue-rotate(35deg) saturate(1.2)',cost:250000},
+ {id:'dusk',name:'トワイライト',filter:'hue-rotate(290deg) saturate(1.35)',cost:500000},
+ {id:'abyss',name:'アビス',filter:'grayscale(.35) contrast(1.2) brightness(.82)',cost:1000000}
+];
+const skillDefs=[
+ {id:'prod',name:'コア共鳴',desc:'このキャラ使用中の全生産 +10%',level:3,cost:5000},
+ {id:'tap',name:'瞬間加速',desc:'このキャラ使用中のタップ出力 +25%',level:6,cost:25000},
+ {id:'idle',name:'永続観測',desc:'放置報酬上限 +2時間',level:10,cost:100000}
+];
+function characterSkillLevel(id){return charData(activeCharacter().id).skills?.[id]||0}
+function renderCharacterExtras(){
+ const c=activeCharacter(),d=charData(c.id);
+ $('activeCharacterArt').style.filter=costumeOptions.find(x=>x.id===(d.costume||'default'))?.filter||'none';
+ $('costumeGrid').innerHTML=costumeOptions.map(x=>{
+  const owned=x.cost===0||(d.costumes||['default']).includes(x.id),selected=(d.costume||'default')===x.id;
+  return `<div class="extra-card"><b>${x.name} ${selected?'✓':''}</b><small>${owned?'所持済み':fmt(x.cost)+' ENERGY'}</small><button onclick="setCostume('${x.id}')" ${(!owned&&s.energy<x.cost)?'disabled':''}>${selected?'着用中':owned?'着用する':'購入して着用'}</button></div>`;
+ }).join('');
+ $('skillList').innerHTML=skillDefs.map(x=>{
+  const lv=d.skills?.[x.id]||0,unlocked=d.level>=x.level,owned=lv>0;
+  return `<div class="skill-row"><div><b>${x.name} ${owned?'✓':''}</b><small>${x.desc} · 解放Lv.${x.level}</small></div><button onclick="buyCharacterSkill('${x.id}')" ${(!unlocked||owned||s.energy<x.cost)?'disabled':''}>${owned?'習得済み':unlocked?fmt(x.cost)+' ENERGY':'未解放'}</button></div>`;
+ }).join('');
+}
+function setCostume(id){
+ const c=activeCharacter(),d=charData(c.id),x=costumeOptions.find(v=>v.id===id);if(!x)return;
+ d.costumes=d.costumes||['default'];
+ if(!d.costumes.includes(id)){if(s.energy<x.cost)return toast('エネルギーが足りない');s.energy-=x.cost;d.costumes.push(id);}
+ d.costume=id;save();render();toast(x.name+'を着用した');
+}
+function buyCharacterSkill(id){
+ const x=skillDefs.find(v=>v.id===id),d=charData(activeCharacter().id);if(!x)return;
+ d.skills=d.skills||{};
+ if(d.level<x.level||d.skills[id])return;
+ if(s.energy<x.cost)return toast('エネルギーが足りない');
+ s.energy-=x.cost;d.skills[id]=1;save();render();toast(x.name+'を習得！');
+}
+function rollAgent(){
+ let rarity;
+ if(s.pitySSR>=49)rarity='SSR';
+ else if(s.pitySR>=9)rarity=Math.random()<.08?'SSR':'SR';
+ else{const r=Math.random();rarity=r<.08?'SSR':r<.40?'SR':'R';}
+ let pool=characters.filter(c=>c.rarity===rarity);if(!pool.length)pool=characters;
+ const c=pool[Math.floor(Math.random()*pool.length)],d=charData(c.id),duplicate=d.discovered;
+ s.summonCount++;s.pitySSR=rarity==='SSR'?0:s.pitySSR+1;s.pitySR=rarity==='SSR'||rarity==='SR'?0:s.pitySR+1;
+ d.discovered=true;d.fragments+=duplicate?2:1;d.xp+=50;d.affinity=Math.min(100,d.affinity+5);
+ while(d.xp>=charXpNeed(d.level)&&d.level<50){d.xp-=charXpNeed(d.level);d.level++;}
+ return {c,duplicate};
+}
+function doSummon(count){
+ const cost=count===10?90000:10000;if(s.energy<cost)return toast('エネルギーが足りない');
+ s.energy-=cost;const results=Array.from({length:count},rollAgent);
+ const best=results.slice().sort((a,b)=>({SSR:3,SR:2,R:1}[b.c.rarity]-({SSR:3,SR:2,R:1}[a.c.rarity])))[0].c;
+ s.activeChar=best.id;$('summonName').textContent=results.map(x=>x.c.name+(x.duplicate?'（共鳴）':'')).join(' / ');
+ $('summonReward').textContent=results.map(x=>x.c.rarity).join(' · ')+' ／ 共鳴片・経験値・好感度を獲得';
+ $('summonResult').classList.add('show');$('summonResultGrid').innerHTML=results.map(x=>`<img src="${x.c.img}" alt="${x.c.name}" title="${x.c.name} ${x.c.rarity}">`).join('');
+ save();render();toast(count+'回召喚完了！');
+}
+function summonCharacter(){doSummon(1)}
+function summonTen(){doSummon(10)}
+function showPityInfo(){toast('SSR 8%・SR 32%・R 60% ／ 50回でSSR確定・10回でSR以上確定')}
+function charXpNeed(level){return Math.floor(100*Math.pow(level,1.35))}
+function addCharacterXp(amount){const d=charData(activeCharacter().id);d.xp+=Math.max(1,Math.min(25,Math.log10(Math.max(1,amount)+1)*2));while(d.xp>=charXpNeed(d.level)&&d.level<50){d.xp-=charXpNeed(d.level);d.level++;toast(activeCharacter().name+'がLv.'+d.level+'に成長！')}}
+function giveCharacterGift(){const c=activeCharacter(),d=charData(c.id);const cost=1000+Math.floor(d.affinity/10)*500;if(s.energy<cost)return toast('ギフトに必要なエネルギーが足りない');s.energy-=cost;d.affinity=Math.min(100,d.affinity+10);save();render();toast(c.name+'の好感度が上がった！')}
+function showCharacterStory(){const c=activeCharacter(),d=charData(c.id);if(d.affinity<30)return toast('好感度30でストーリーが解放される');const story=characterStories[c.id];$('storyTitle').textContent=story.title;$('storyText').textContent=story.text;$('storyModal').classList.add('open')}
+function selectCharacter(id){if(!characters.some(c=>c.id===id))return;if(!charData(id).discovered)return toast('まだ仲間になっていないエージェントです');s.activeChar=id;save();render();$('luminaDialog').classList.remove('show');toast(activeCharacter().name+'をパートナーに設定')}
+
+const dailyTasks=[
+ {id:'tap',title:'コアに触れる',desc:'今日のタップを50回達成',goal:50,reward:3000,progress:()=>s.clicks-(s.daily?.tapStart||0)},
+ {id:'earn',title:'エネルギー収集',desc:'今日のエネルギーを5,000獲得',goal:5000,reward:5000,progress:()=>s.daily?.earned||0},
+ {id:'buy',title:'機械文明の拡張',desc:'施設を3台購入',goal:3,reward:4000,progress:()=>s.daily?.bought||0}
+];
+function dayKey(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function ensureDaily(){if(!s.daily||s.daily.date!==dayKey())s.daily={date:dayKey(),tapStart:s.clicks,earned:0,bought:0,claimed:[]}}
+function renderV07(){
+ const c=activeCharacter(),d=charData(c.id),lb=d.limitBreak||0,need=3+lb*2;
+ $('limitTitle').textContent='限界突破 · '+lb+'/5';
+ $('limitStars').textContent='★'.repeat(lb)+'☆'.repeat(5-lb);
+ $('fragmentCount').textContent='共鳴片 '+d.fragments+' / '+need+' · 現在ランク '+lb+'/5';
+ $('limitBreakBtn').textContent=lb>=5?'最大突破済み':'限界突破 · '+fmt(20000*(lb+1))+' ENERGY';
+ $('limitBreakBtn').disabled=lb>=5||d.fragments<need||s.energy<20000*(lb+1);
+ const found=characters.filter(x=>charData(x.id).discovered).length;
+ $('collectionSummary').textContent='発見したエージェント '+found+' / '+characters.length+' · コンプリート報酬は今後追加予定';
+ $('collectionGrid').innerHTML=characters.map(x=>{const xd=charData(x.id),known=xd.discovered;return `<div class="collection-card ${known?'':'locked'}"><img src="${x.img}" alt="${known?x.name:'未発見'}"><b>${known?x.name:'？？？'}</b><small>${known?(x.rarity||'R')+' · LB '+(xd.limitBreak||0):'未発見'}</small></div>`}).join('');
+ ensureDaily();
+ const titles=['虚空炉の観測記録','深淵エネルギー調査','星間採掘作戦','共鳴反応の追跡'];
+ const index=(new Date().getDate()+new Date().getMonth())%titles.length;
+ $('eventTitle').textContent=titles[index];
+ $('eventDescription').textContent='毎日更新される3つの任務を達成して、追加エネルギーを獲得しよう。';
+ $('eventTasks').innerHTML=dailyTasks.map(t=>{const p=Math.min(t.goal,t.progress()),done=p>=t.goal,claimed=s.daily.claimed.includes(t.id);return `<div class="event-task"><div><b>${t.title}</b><small>${t.desc} · ${fmt(p)} / ${fmt(t.goal)}</small></div><button onclick="claimDaily('${t.id}')" ${(!done||claimed)?'disabled':''}>${claimed?'受取済み':done?'受け取る':'+'+fmt(t.reward)}</button></div>`}).join('');
+}
+function performLimitBreak(){
+ const d=charData(activeCharacter().id),lb=d.limitBreak||0,need=3+lb*2,cost=20000*(lb+1);
+ if(lb>=5||d.fragments<need||s.energy<cost)return toast('素材またはエネルギーが不足');
+ d.fragments-=need;d.limitBreak=lb+1;s.energy-=cost;save();render();toast(activeCharacter().name+'が限界突破 '+(lb+1)+'！');
+}
+function claimDaily(id){
+ ensureDaily();const t=dailyTasks.find(x=>x.id===id);if(!t||s.daily.claimed.includes(id)||t.progress()<t.goal)return;
+ s.daily.claimed.push(id);gain(t.reward);save();render();toast('デイリー報酬を獲得！');
+}
+
+
+const bossRoster=[
+ {id:'nemesis',name:'侵蝕の竜・ネメシス',emoji:'🐉',element:'void',weak:'light',base:100000},
+ {id:'glacius',name:'氷獄竜・グラキエス',emoji:'🐲',element:'ice',weak:'fire',base:220000},
+ {id:'ignis',name:'紅蓮獣・イグニス',emoji:'🔥',element:'fire',weak:'ice',base:480000},
+ {id:'seraph',name:'堕天機神・セラフ',emoji:'👁',element:'light',weak:'void',base:1000000}
+];
+const elementNames={fire:'火',ice:'氷',light:'光',void:'虚',nature:'自然'};
+const weaponTypes=[
+ {id:'astral',name:'星喰いの剣',icon:'⚔',element:'light',mult:1,desc:'均衡型・安定した攻撃'},
+ {id:'eclipse',name:'蝕月の大鎌',icon:'🌙',element:'void',mult:1.3,desc:'必殺技ダメージ +30%'},
+ {id:'frost',name:'氷晶の双刃',icon:'❄',element:'ice',mult:1.15,desc:'氷属性ボスに追加特効'},
+ {id:'flare',name:'紅蓮の槍',icon:'🔥',element:'fire',mult:1.2,desc:'火属性ボスに追加特効'}
+];
+function selectedBoss(){return bossRoster.find(b=>b.id===s.boss.id)||bossRoster[0]}
+function elementMultiplier(char,boss){if(char.element===boss.weak)return 1.5;if(char.element===boss.element)return .8;return 1}
+function ultimateDamage(){const c=activeCharacter(),b=selectedBoss(),w=weaponTypes.find(x=>x.id===s.weaponType)||weaponTypes[0];return Math.floor(bossDamage()*8*(w.id==='eclipse'?1.3:1)*elementMultiplier(c,b)*(c.id==='seraphina'?1.2:1))}
+function bossVictory(){const b=s.boss;gain(Math.floor(b.maxHp*.4));const d=charData(activeCharacter().id);d.fragments+=2;d.xp+=100;d.affinity=Math.min(100,d.affinity+5);s.chapter=Math.max(s.chapter,2);b.hp=0;toast('ボス撃破！報酬を獲得')}
+function activateUltimate(){if(s.ultimate<100||s.boss.hp<=0)return;const dmg=ultimateDamage();s.boss.hp=Math.max(0,s.boss.hp-dmg);s.ultimate=0;if(s.boss.hp===0)bossVictory();save();render();toast('必殺技発動！ '+fmt(dmg)+' ダメージ')}
+function chooseBoss(id){const b=bossRoster.find(x=>x.id===id);if(!b)return;s.boss.id=id;s.boss.maxHp=Math.floor(b.base*Math.pow(2.4,s.boss.defeated||0));s.boss.hp=s.boss.maxHp;save();render();toast(b.name+'が出現！')}
+const equipmentDefs=[
+ {id:'weapon',name:'星喰いの剣',icon:'⚔',desc:'タップ攻撃力を強化',base:15000,effect:'tap'},
+ {id:'relic',name:'虚空の羅針盤',icon:'✧',desc:'全自動生産を強化',base:25000,effect:'prod'}
+];
+function equipmentCost(e){return Math.ceil(e.base*Math.pow(2.4,s.equipment[e.id]||0))}
+function equipmentBonus(type){const lv=s.equipment[type]||0;return 1+lv*.2}
+function renderV08(){
+ $('pityStatus').textContent='SSR確定まであと '+(50-s.pitySSR)+' 回 · SR以上確定まであと '+(10-s.pitySR)+' 回';
+ $('equipmentGrid').innerHTML=equipmentDefs.map(e=>{const lv=s.equipment[e.id]||0,c=equipmentCost(e),tier=Math.min(5,Math.floor(lv/3));return `<div class="equip-card"><div class="equip-icon">${e.icon}</div><b>${e.name} · Lv.${lv}</b><small>${e.desc}<br>効果：${lv*20}% · ${['N','R','SR','SSR','UR','EX'][tier]} · 次の価格 ${fmt(c)}</small><button onclick="upgradeEquipment('${e.id}')" ${s.energy<c?'disabled':''}>強化・進化</button></div>`}).join('');
+ $('weaponOptions').innerHTML=weaponTypes.map(w=>`<div class="weapon-option ${s.weaponType===w.id?'active':''}"><b>${w.icon} ${w.name}</b><small>${w.desc}<br>属性：${elementNames[w.element]} · 攻撃補正 ×${w.mult.toFixed(2)}</small><button onclick="selectWeapon('${w.id}')">${s.weaponType===w.id?'装備中':'装備する'}</button></div>`).join('');
+ const b=s.boss,dead=b.hp<=0,boss=selectedBoss(),c=activeCharacter();
+ $('bossName').textContent=boss.name;$('bossVisual').textContent=boss.emoji;
+ $('bossHpText').textContent='HP '+fmt(Math.max(0,b.hp))+' / '+fmt(b.maxHp);$('bossHpBar').style.width=Math.max(0,b.hp/b.maxHp*100)+'%';
+ $('bossState').textContent=dead?'DEFEATED':'ACTIVE';$('bossPhase').textContent=dead?'CLEARED':'PHASE '+(b.hp<b.maxHp*.3?3:b.hp<b.maxHp*.65?2:1);
+ $('bossHint').textContent=dead?'撃破済み。別のボスを選ぶか再挑戦しよう。':'攻撃力 '+fmt(bossDamage())+' · 撃破報酬 '+fmt(b.maxHp*0.4)+' エネルギー';
+ $('bossAttack').disabled=dead;$('bossReset').textContent=dead?'再挑戦':'ボスを再召喚';
+ $('bossSelect').innerHTML=bossRoster.map(x=>`<button class="v09-boss-choice ${x.id===boss.id?'active':''}" onclick="chooseBoss('${x.id}')">${x.emoji} ${x.name}<br><small>${elementNames[x.element]}属性 · 弱点 ${elementNames[x.weak]}</small></button>`).join('');
+ $('elementHint').textContent=c.name+'（'+elementNames[c.element||'void']+'） × '+boss.name+'：属性倍率 ×'+elementMultiplier(c,boss).toFixed(2);
+ $('ultText').textContent=Math.floor(s.ultimate)+'%';$('ultBar').style.width=Math.min(100,s.ultimate)+'%';$('ultimateBtn').disabled=s.ultimate<100||dead;
+ $('ultimateBtn').textContent=s.ultimate>=100?'✦ 必殺技を発動 · '+fmt(ultimateDamage())+' DMG':'✦ 必殺技チャージ · '+Math.floor(s.ultimate)+'%';
+ $('chapterText').textContent=s.chapter>=2?'第2章が解放済み。ネメシスの残響から新たな記憶が見つかった。':'第2章「虚空の残響」はボス撃破で解放。';
+ $('chapterRead').textContent=s.chapter>=2?'第2章を読む':'第1章を読む';
+}
+function bossDamage(){const c=activeCharacter(),b=selectedBoss(),w=weaponTypes.find(x=>x.id===s.weaponType)||weaponTypes[0],extra=w.element===b.weak?1.2:1;return Math.max(1,Math.floor(s.tap*(1+s.research.hands)*c.tap*(characterSkillLevel('tap')?1.25:1)*equipmentBonus('weapon')*dimensionGearBonus('edge')*w.mult*extra*elementMultiplier(c,b)*(1+(charData(c.id).limitBreak||0)*.05)))}
+function selectWeapon(id){if(!weaponTypes.some(w=>w.id===id))return;s.weaponType=id;save();render();toast('武器を装備した：'+weaponTypes.find(w=>w.id===id).name)}
+function attackBoss(){
+ const b=s.boss;if(b.hp<=0)return;b.hp=Math.max(0,b.hp-bossDamage());if(b.hp===0)bossVictory();save();render();
+}
+function summonBoss(){
+ const b=s.boss,base=selectedBoss().base;
+ if(b.hp>0&&!confirm('現在のボスをリセットして再召喚しますか？'))return;
+ b.defeated=b.defeated||0;b.defeated++;
+ b.maxHp=Math.floor(base*Math.pow(2.4,b.defeated));
+ b.hp=b.maxHp;save();render();toast('ボスを再召喚！');
+}
+function upgradeEquipment(id){
+ const e=equipmentDefs.find(x=>x.id===id);if(!e)return;const c=equipmentCost(e);
+ if(s.energy<c)return toast('エネルギーが足りない');
+ s.energy-=c;s.equipment[id]++;save();render();toast(e.name+'を強化！');
+}
+function readChapter(){
+ if(s.chapter<2)return toast('ボスを撃破すると第2章が解放される');
+ $('storyTitle').textContent='第2章 — 虚空の残響';
+ $('storyText').textContent='「竜の咆哮が止んだあと、炉の奥からかすかな声が聞こえた。\\n\\n――観測者よ。コアは始まりにすぎない。\\n\\nルミナは静かに目を伏せた。彼女の記憶にも、まだ語られていない空白があるようだった。」';
+ $('storyModal').classList.add('open');
+}
+function renderCharacters(){
+ const c=activeCharacter();
+ $('activeCharacterArt').src=c.img;$('activeCharacterArt').alt=c.name;
+ $('activeCharacterRole').textContent='CORE COMPANION / '+String(characters.indexOf(c)+1).padStart(2,'0')+' · '+c.role;
+ $('activeCharacterName').innerHTML=c.name+' <span style="font-size:10px;color:#9ca9c1">'+c.en+'</span>';
+ $('activeCharacterQuote').textContent=c.quote[0];
+ $('activeCharacterBonus').textContent='✦ 固有サポート：'+c.bonus;
+ const d=charData(c.id),need=charXpNeed(d.level);
+ $('charLevel').textContent='Lv.'+d.level+' · パートナーランク';
+ $('charAffinity').textContent='好感度 '+d.affinity;
+ $('charXpText').textContent=Math.floor(d.xp)+' / '+need;
+ $('charXpBar').style.width=Math.min(100,d.xp/need*100)+'%';
+ $('charAffinityText').textContent=d.affinity+' / 100';
+ $('charAffinityBar').style.width=d.affinity+'%';
+ const giftCost=1000+Math.floor(d.affinity/10)*500;
+ $('giftCharacter').textContent='✦ ギフト · '+fmt(giftCost);
+ $('giftCharacter').disabled=d.affinity>=100||s.energy<giftCost;
+ $('characterStory').textContent=d.affinity>=30?'▣ ストーリーを読む':'▣ ストーリー · 好感度30';
+ $('characterStory').disabled=d.affinity<30;
+ $('characterRoster').innerHTML=characters.map(x=>`<button class="roster-unit ${x.id===c.id?'selected':''}" onclick="selectCharacter('${x.id}')"><img src="${x.img}" alt="${x.name}"><b>${x.name}</b><small>${x.role}</small><em><span class="rarity ${x.rarity==='SSR'?'ssr':'sr'}">${x.rarity||'R'}</span> ${x.id===c.id?'● ACTIVE':'選択する'}</em></button>`).join('');
+ renderCharacterExtras();
+ renderV07();
+ renderV08();
+}
+
+
+const synergyDefs=[
+ {id:'extractorLink',name:'採掘ネットワーク',desc:'ドローン + 量子抽出機を各20台',a:'drone',b:'extractor',need:20,mult:1.15},
+ {id:'reactorLink',name:'炉心共鳴',desc:'量子抽出機 + 暗黒炉を各20台',a:'extractor',b:'reactor',need:20,mult:1.25},
+ {id:'portalLink',name:'次元循環',desc:'暗黒炉 + 次元ゲートを各15台',a:'reactor',b:'portal',need:15,mult:1.35},
+ {id:'stellarLink',name:'恒星捕食連鎖',desc:'次元ゲート + 星喰い機関を各10台',a:'portal',b:'star',need:10,mult:1.5},
+ {id:'nebulaLink',name:'星雲圧縮連結',desc:'星喰い機関 + 星雲精製炉を各10台',a:'star',b:'nebula',need:10,mult:1.75},
+ {id:'dysonLink',name:'恒星系統合',desc:'星雲精製炉 + ダイソン球を各10台',a:'nebula',b:'dyson',need:10,mult:2},
+ {id:'voidLink',name:'虚無共振',desc:'ダイソン球 + 虚無井戸を各10台',a:'dyson',b:'voidwell',need:10,mult:2.5},
+ {id:'chronosLink',name:'時空特異点連結',desc:'虚無井戸 + 時空炉心を各10台',a:'voidwell',b:'chronos',need:10,mult:3}
+];
+function synergyMultiplier(){return synergyDefs.reduce((v,x)=>v*(s.owned[x.a]>=x.need&&s.owned[x.b]>=x.need?x.mult:1),1)}
+function renderSynergies(){
+ const host=$('synergyList');if(!host)return;
+ host.innerHTML=synergyDefs.map(x=>{const done=s.owned[x.a]>=x.need&&s.owned[x.b]>=x.need;return `<div class="v16-synergy ${done?'complete':''}"><div><b>${done?'✦ ':''}${x.name}</b><small>${x.desc}</small></div><strong>${done?'×'+x.mult.toFixed(2):'未解放'}</strong></div>`}).join('');
+ const total=synergyMultiplier();$('synergyTotal').textContent='シナジー総倍率 ×'+total.toFixed(2);
+}
+
+function evolutionCost(u){return Math.ceil(u.base*100*Math.pow(8,s.evolved[u.id]||0))}
+function evolveFacility(id){
+ const u=units.find(x=>x.id===id);if(!u)return;
+ const lv=s.evolved[id]||0,c=evolutionCost(u);
+ if(lv>=5)return toast('この施設は最終進化済みです');
+ if(s.owned[id]<100)return toast('進化には施設が100台必要です');
+ if(s.energy<c)return toast('進化コストのエネルギーが足りません');
+ if(!confirm(u.name+'を進化させますか？\n施設100台と '+fmt(c)+' ENERGYを消費します。\n進化後は生産効率が大幅に上昇します。'))return;
+ s.owned[id]-=100;s.evolved[id]=lv+1;save();render();toast(u.name+' が進化！ · EVOLUTION '+(lv+1));
+}
+
+const researchTreeDefs=[
+ {id:'prod1',branch:'prod',name:'高密度燃焼',desc:'全施設生産 +15%',cost:8,mult:1.15,requires:null},
+ {id:'prod2',branch:'prod',name:'反応炉最適化',desc:'全施設生産 +25%',cost:20,mult:1.25,requires:'prod1'},
+ {id:'prod3',branch:'prod',name:'虚空炉心理論',desc:'全施設生産 +50%',cost:55,mult:1.5,requires:'prod2'},
+ {id:'tap1',branch:'tap',name:'共鳴感度',desc:'タップ出力 +25%',cost:8,mult:1.25,requires:null},
+ {id:'tap2',branch:'tap',name:'連鎖衝撃',desc:'タップ出力 +50%',cost:20,mult:1.5,requires:'tap1'},
+ {id:'tap3',branch:'tap',name:'超臨界パルス',desc:'タップ出力 +100%',cost:55,mult:2,requires:'tap2'},
+ {id:'idle1',branch:'idle',name:'休眠演算',desc:'自動生産 +15%',cost:8,mult:1.15,requires:null},
+ {id:'idle2',branch:'idle',name:'並列稼働',desc:'自動生産 +25%',cost:20,mult:1.25,requires:'idle1'},
+ {id:'idle3',branch:'idle',name:'永続機関',desc:'自動生産 +50%',cost:55,mult:1.5,requires:'idle2'}
+];
+const ascensionFacilityDefs=[
+ {id:'rift',name:'特異点裂孔',unlock:1,base:10000,rate:250,desc:'空間の裂け目からエネルギーを引き込む'},
+ {id:'echo',name:'残響増幅器',unlock:3,base:250000,rate:7500,desc:'過去の周回で生まれたエネルギーを再利用'},
+ {id:'eternity',name:'永劫炉',unlock:5,base:8000000,rate:180000,desc:'時間の流れを生産機構へ変換する'},
+ {id:'genesis',name:'創世特異点',unlock:10,base:180000000,rate:5200000,desc:'複数の宇宙の始まりを束ねる最終級エンジン'}
+];
+function researchTreeCost(x){return Math.ceil(x.cost*Math.pow(1.6,s.researchTree[x.id]||0))}
+function buyResearchTree(id){
+ const x=researchTreeDefs.find(v=>v.id===id);if(!x)return;
+ const lv=s.researchTree[id]||0;if(lv>=1)return toast('習得済みです');
+ if(x.requires&&!(s.researchTree[x.requires]||0))return toast('前提研究が必要です');
+ if(s.shards<x.cost)return toast('虚空結晶が足りません');
+ s.shards-=x.cost;s.researchTree[id]=1;save();render();toast(x.name+'を習得！');
+}
+function researchTreeMultipliers(){
+ const t=s.researchTree||{};
+ return {
+  prod:researchTreeDefs.filter(x=>x.branch==='prod'||x.branch==='idle').reduce((v,x)=>v*((t[x.id]||0)?x.mult:1),1),
+  tap:researchTreeDefs.filter(x=>x.branch==='tap').reduce((v,x)=>v*((t[x.id]||0)?x.mult:1),1)
+ };
+}
+function buyAscensionFacility(id){
+ const x=ascensionFacilityDefs.find(v=>v.id===id);if(!x)return;
+ if((s.prestiges||0)<x.unlock)return toast('転生回数が足りません');
+ const count=s.ascensionFacilities[id]||0,c=Math.ceil(x.base*Math.pow(1.9,count));
+ if(s.energy<c)return toast('エネルギーが足りません');
+ s.energy-=c;s.ascensionFacilities[id]=count+1;save();render();toast(x.name+'を増設！');
+}
+function renderResearchTree(){
+ const host=$('researchTree');if(!host)return;
+ const groups=[['prod','生産特化','全体の生産倍率を高める'],['tap','タップ特化','手動タップの出力を高める'],['idle','放置特化','施設による自動生産を高める']];
+ host.innerHTML=groups.map(([branch,title,desc])=>`<div class="v18-branch"><b>${title}</b><small>${desc}</small>${researchTreeDefs.filter(x=>x.branch===branch).map(x=>{const lv=s.researchTree[x.id]||0,locked=x.requires&&!(s.researchTree[x.requires]||0);return `<div class="v11-row"><div><b>${x.name} ${lv?'✓':''}</b><small>${x.desc}${locked?' · 前提研究未習得':''}</small></div><button onclick="buyResearchTree('${x.id}')" ${lv||locked||s.shards<x.cost?'disabled':''}>${lv?'習得済み':x.cost+' 結晶'}</button></div>`}).join('')}</div>`).join('');
+}
+function renderAscensionFacilities(){
+ const host=$('ascensionFacilityList');if(!host)return;
+ host.innerHTML=ascensionFacilityDefs.map(x=>{const lv=s.ascensionFacilities[x.id]||0,c=Math.ceil(x.base*Math.pow(1.9,lv)),unlocked=(s.prestiges||0)>=x.unlock;return `<div class="v11-row"><div><b>${x.name} · ×${lv}</b><small>${unlocked?x.desc+' · +'+fmt(x.rate)+' / 秒':'転生 '+x.unlock+' 回で解放'}</small></div><button onclick="buyAscensionFacility('${x.id}')" ${!unlocked||s.energy<c?'disabled':''}>${fmt(c)+' ENERGY'}</button></div>`}).join('');
+}
+function production(){let base=units.reduce((a,u)=>{const count=s.owned[u.id]+(s.evolved[u.id]||0)*100;return a+count*u.rate*milestoneMult(count)*Math.pow(1.5,s.facilityUpgrades[u.id]||0)*Math.pow(2.5,s.evolved[u.id]||0)},0)+ascensionFacilityDefs.reduce((a,x)=>a+(s.ascensionFacilities[x.id]||0)*x.rate,0);let tree=researchTreeMultipliers();let skill=characterSkillLevel('prod')?1.1:1;let lb=1+(charData(activeCharacter().id).limitBreak||0)*.05;return base*s.rateMult*(1+s.research.automation*.25+s.research.singularity)*tree.prod*activeCharacter().prod*skill*lb*equipmentBonus('relic')*(1+s.perma.prod*.25)*(1+(s.prestigeSkills.global||0)*.1)*(1+(s.endless.prod||0)*.05)*(1+(s.dimensionResearch.prod||0)*.25)*dimensionGearBonus('core')*synergyMultiplier()*(Date.now()<s.overdriveUntil?2+(s.overdriveLevel||0)*.5:1)}
+function save(){s.last=Date.now();localStorage.setItem('voidCoreSave',JSON.stringify(s))}
+
+// Hidden admin access: tap the VOID CORE logo 7 times within 4 seconds.
+const ADMIN_PASSWORD='VOID-ADMIN-2026';
+let adminTapCount=0,adminTapTimer=null;
+const logoEl=document.querySelector('.logo');
+logoEl?.addEventListener('click',()=>{
+ adminTapCount++;
+ if(adminTapTimer)clearTimeout(adminTapTimer);
+ adminTapTimer=setTimeout(()=>{adminTapCount=0},4000);
+ if(adminTapCount>=7){
+  adminTapCount=0;clearTimeout(adminTapTimer);
+  $('adminGate').style.display='block';
+  $('adminPasswordStage').style.display='block';
+  $('adminConsole').style.display='none';
+  $('adminLogout').style.display='none';
+  $('adminPassword').value='';
+  $('adminPassword').focus();
+ }
+});
+function adminLogin(){
+ if($('adminPassword').value!==ADMIN_PASSWORD){toast('パスワードが違います');$('adminPassword').value='';return}
+ $('adminPasswordStage').style.display='none';
+ $('adminConsole').style.display='block';
+ $('adminLogout').style.display='block';
+ $('adminStatus').textContent='認証成功。追加する資源と数量を指定してください。';
+}
+function adminGrant(){
+ const amount=Number($('adminAmount').value);
+ const resource=$('adminResource').value;
+ if(!Number.isFinite(amount)||amount<=0){toast('0より大きい数量を入力してください');return}
+ if(amount>1e100){toast('数量が大きすぎます');return}
+ if(resource==='energy'){
+  s.energy+=amount;s.total+=amount;s.runTotal=(s.runTotal||0)+amount;s.best=Math.max(s.best||0,s.energy);
+ }else if(resource==='shards'){
+  s.shards=(s.shards||0)+amount;
+ }else if(resource==='dimensionParticles'){
+  s.dimensionParticles=(s.dimensionParticles||0)+amount;
+ }else{
+  s.dimensionMaterials=s.dimensionMaterials||{abyss:0,alter:0,zero:0};
+  s.dimensionMaterials[resource]=(s.dimensionMaterials[resource]||0)+amount;
+ }
+ save();render();
+ $('adminStatus').textContent=fmt(amount)+' '+$('adminResource').selectedOptions[0].text+' を追加しました。';
+ $('adminAmount').value='';
+ toast('管理者操作：資源を追加しました');
+}
+$('adminLogin')?.addEventListener('click',adminLogin);
+$('adminPassword')?.addEventListener('keydown',e=>{if(e.key==='Enter')adminLogin()});
+$('adminGrant')?.addEventListener('click',adminGrant);
+$('adminClose')?.addEventListener('click',()=>$('adminGate').style.display='none');
+$('adminLogout')?.addEventListener('click',()=>{
+ $('adminConsole').style.display='none';$('adminPasswordStage').style.display='block';
+ $('adminLogout').style.display='none';$('adminPassword').value='';
+});
+
+
+
+function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1800)}
+function gain(n){n*=activeCharacter().gain||1;s.energy+=n;s.total+=n;s.runTotal=(s.runTotal||0)+n;s.sessionEarned=(s.sessionEarned||0)+n;s.best=Math.max(s.best,s.energy);ensureDaily();s.daily.earned=(s.daily.earned||0)+n;if(n>0)addCharacterXp(n)}
+function tap(e){s.overdriveCharge=Math.min(100,(s.overdriveCharge||0)+0.08);let c=activeCharacter();let n=s.tap*(1+s.research.hands)*(1+s.perma.tap*.5)*(1+(s.endless.tap||0)*.1)*(1+(s.dimensionResearch.tap||0)*.2)*dimensionGearBonus('edge')*researchTreeMultipliers().tap*c.tap*(characterSkillLevel('tap')?1.25:1)*(1+(charData(c.id).limitBreak||0)*.05);gain(n);s.ultimate=Math.min(100,s.ultimate+(c.id==='seraphina'?3.6:3));s.clicks++;ensureDaily();if(e){let d=document.createElement('div');d.className='float';d.textContent='+'+fmt(n);d.style.left=(e.clientX-12)+'px';d.style.top=(e.clientY-12)+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),720)}render()}
+$('core').addEventListener('click',tap);
+
+$('giftCharacter').onclick=giveCharacterGift;
+$('bossAttack').onclick=attackBoss;
+$('ultimateBtn').onclick=activateUltimate;
+$('summonTenBtn').onclick=summonTen;
+$('pityInfoBtn').onclick=showPityInfo;
+$('bossReset').onclick=summonBoss;
+$('chapterRead').onclick=readChapter;
+$('limitBreakBtn').onclick=performLimitBreak;
+$('summonBtn').onclick=summonCharacter;
+$('characterStory').onclick=showCharacterStory;
+$('storyClose').onclick=()=>$('storyModal').classList.remove('open');
+$('storyModal').addEventListener('click',e=>{if(e.target===$('storyModal'))$('storyModal').classList.remove('open')});
+
+function buyUnit(id,count=null){let u=units.find(x=>x.id===id);if(!u)return;let n=count===null?(s.buyMode==='max'?maxAffordable(u):Number(s.buyMode||1)):count;if(n<=0)return toast('購入できるエネルギーがありません');let c=bulkCost(u,n);if(s.energy<c)return toast('エネルギーが足りない');s.energy-=c;s.owned[id]+=n;ensureDaily();s.daily.bought=(s.daily.bought||0)+n;render();toast(u.name+' ×'+n+' を増設')}
+function buyResearch(id){let r=research.find(x=>x.id===id),c=rCost(r);if(s.energy<c)return toast('エネルギーが足りない');s.energy-=c;s.research[id]++;render()}
+$('buyModeControls').querySelectorAll('button').forEach(b=>b.onclick=()=>{s.buyMode=b.dataset.buyMode;save();render()});
+$('autoBuyToggle').onclick=()=>{s.autoBuy=!s.autoBuy;save();render();toast('自動購入 '+(s.autoBuy?'ON':'OFF'))};
+$('tapUpgrade').onclick=()=>{let c=Math.ceil(25*Math.pow(2.8,Math.log2(s.tap)));if(s.energy<c)return toast('エネルギーが足りない');s.energy-=c;s.tap*=2;render();toast('タップ出力アップ！')};
+function ascendGain(){return Math.max(0,Math.floor(Math.sqrt(Math.max(0,s.runTotal||0)/1000000)*(1+(s.dimensionResearch.shards||0)*.1)))}
+function dimensionParticleGain(){const g=ascendGain();return g>0?Math.max(1,Math.floor(Math.log2(g+1)* (1+(s.dimensionGear?.halo||0)*.12))):0}
+const dimensionResearchDefs=[{id:'prod',name:'高次元生産格子',desc:'全自動生産 +25% / Lv.',base:1,max:20},{id:'tap',name:'量子反応増幅',desc:'タップ出力 +20% / Lv.',base:1,max:20},{id:'shards',name:'結晶化効率',desc:'転生時の虚空結晶獲得量 +10% / Lv.',base:2,max:10}];
+function dimensionResearchCost(x){return Math.ceil(x.base*Math.pow(2.15,s.dimensionResearch[x.id]||0))}
+function buyDimensionResearch(id){const x=dimensionResearchDefs.find(q=>q.id===id);if(!x)return;const lv=s.dimensionResearch[id]||0,c=dimensionResearchCost(x);if(lv>=x.max)return toast('最大レベルです');if(s.dimensionParticles<c)return toast('次元粒子が足りません');s.dimensionParticles-=c;s.dimensionResearch[id]=lv+1;save();render();toast(x.name+'を強化！')}
+function renderDimensionResearch(){const host=$('dimensionResearch');if(!host)return;host.innerHTML=dimensionResearchDefs.map(x=>{const lv=s.dimensionResearch[x.id]||0,c=dimensionResearchCost(x);return `<div class="v11-row"><div><b>${x.name} · Lv.${lv}/${x.max}</b><small>${x.desc}</small></div><button onclick="buyDimensionResearch('${x.id}')" ${lv>=x.max||s.dimensionParticles<c?'disabled':''}>${lv>=x.max?'MAX':fmt(c)+' 粒子'}</button></div>`}).join('');renderDimensionBosses();renderDimensionGear()}
+const dimensionBossDefs=[{name:'次元喰らい・アビス',icon:'◈',hp:100000,reward:5,unlock:0,desc:'最初の次元ゲートを守る捕食者'},{name:'虚数機神・オルタ',icon:'⌬',hp:100000000,reward:18,unlock:1,desc:'次元粒子を動力とする機械神'},{name:'終端観測者・ゼロ',icon:'✧',hp:1000000000000,reward:60,unlock:2,desc:'宇宙の終端を観測する存在'}];
+function attackDimensionBoss(i){const b=dimensionBossDefs[i];if(!b)return;if(i>0&&!s.dimensionBosses.claims.includes(i-1))return toast('前の守護者を撃破してください');if(s.dimensionBosses.claims.includes(i))return toast('この守護者の報酬は受取済みです');const damage=Math.max(1,Math.floor((s.tap*(1+s.research.hands)*(1+s.perma.tap*.5)*(1+(s.dimensionResearch.tap||0)*.2)*dimensionGearBonus('edge')*10+production()*3*dimensionGearBonus('core'))*(1+(s.prestiges||0)*.05)));s.dimensionBosses.hp[i]=Math.max(0,s.dimensionBosses.hp[i]-damage);if(s.dimensionBosses.hp[i]<=0){s.dimensionBosses.claims.push(i);s.dimensionParticles+=b.reward;const mats=['abyss','alter','zero'];s.dimensionMaterials[mats[i]]=(s.dimensionMaterials[mats[i]]||0)+1;toast(b.name+'を撃破！ 次元粒子 '+b.reward+' 個・専用素材1個獲得！')}else toast(b.name+'に '+fmt(damage)+' ダメージ！');save();render()}
+function renderDimensionBosses(){const host=$('dimensionBossList');if(!host)return;host.innerHTML=dimensionBossDefs.map((b,i)=>{const hp=s.dimensionBosses.hp[i],done=s.dimensionBosses.claims.includes(i),locked=i>0&&!s.dimensionBosses.claims.includes(i-1),pct=Math.max(0,hp/b.hp*100);return `<div class="v21-boss"><div class="v21-boss-head"><b>${b.icon} ${b.name}</b><span>${done?'撃破済み':locked?'LOCKED':'報酬 '+b.reward+' 粒子'}</span></div><small>${b.desc}</small><div class="v21-hp"><i style="width:${pct}%"></i></div><div class="v10-statline"><span>HP ${fmt(hp)} / ${fmt(b.hp)}</span><b>${done?'CLEAR':Math.floor(pct)+'%'}</b></div><button class="v21-attack" onclick="attackDimensionBoss(${i})" ${done||locked?'disabled':''}>${done?'報酬獲得済み':locked?'前の守護者を撃破': '攻撃する'}</button></div>`}).join('')} 
+
+const dimensionGearDefs=[{id:'core',name:'次元炉心',icon:'✧',desc:'全自動生産 +18% / Lv.',material:'abyss',materialName:'アビス核',base:8,max:20},{id:'edge',name:'位相断刃',icon:'⚔',desc:'タップ・ボス攻撃力 +22% / Lv.',material:'alter',materialName:'オルタ片',base:10,max:20},{id:'halo',name:'終端観測環',icon:'◉',desc:'次元粒子獲得量 +12% / Lv.',material:'zero',materialName:'ゼロ残滓',base:16,max:10}];
+function dimensionGearCost(g){return Math.ceil(g.base*Math.pow(1.72,s.dimensionGear[g.id]||0))}
+function dimensionGearBonus(id){const lv=s.dimensionGear?.[id]||0;return 1+lv*(id==='core'?.18:id==='edge'?.22:0)}
+function upgradeDimensionGear(id){const g=dimensionGearDefs.find(x=>x.id===id);if(!g)return;const lv=s.dimensionGear[id]||0,c=dimensionGearCost(g);if(lv>=g.max)return toast('最大レベルです');if(s.dimensionParticles<c||s.dimensionMaterials[g.material]<1)return toast('次元粒子または専用素材が不足');s.dimensionParticles-=c;s.dimensionMaterials[g.material]--;s.dimensionGear[id]=lv+1;save();render();toast(g.name+'を強化！')}
+function renderDimensionGear(){const mat=$('dimensionMaterials'),host=$('dimensionGearList');if(!mat||!host)return;mat.innerHTML=`<span>アビス核 ×${s.dimensionMaterials.abyss}</span><span>オルタ片 ×${s.dimensionMaterials.alter}</span><span>ゼロ残滓 ×${s.dimensionMaterials.zero}</span>`;host.innerHTML=dimensionGearDefs.map(g=>{const lv=s.dimensionGear[g.id]||0,c=dimensionGearCost(g),ready=s.dimensionMaterials[g.material]>0&&s.dimensionParticles>=c;return `<div class="v22-gear-row"><div class="v22-gear-icon">${g.icon}</div><div class="v22-gear-info"><b>${g.name} · Lv.${lv}/${g.max}</b><small>${g.desc}<br>必要：${g.materialName} ×1 + 次元粒子 ${fmt(c)}</small></div><button onclick="upgradeDimensionGear('${g.id}')" ${lv>=g.max||!ready?'disabled':''}>${lv>=g.max?'MAX':'製造・強化'}</button></div>`}).join('')}
+const permanentDefs=[
+ {id:'prod',name:'永久生産増幅',desc:'再構築後も全自動生産 +25% / Lv.',base:5,max:30},
+ {id:'tap',name:'永久タップ回路',desc:'再構築後もタップ出力 +50% / Lv.',base:3,max:30},
+ {id:'offline',name:'長期稼働プロトコル',desc:'放置上限 +12時間、放置効率 +10% / Lv.（最大3）',base:8,max:3},
+ {id:'reserve',name:'初期エネルギー備蓄',desc:'再構築時の開始エネルギー +1,000 / Lv.',base:4,max:30}
+];
+function permanentCost(p){return Math.ceil(p.base*Math.pow(1.8,s.perma[p.id]||0))}
+function buyPermanent(id){const p=permanentDefs.find(x=>x.id===id);if(!p)return;let lv=s.perma[id]||0,c=permanentCost(p);if(lv>=p.max)return toast('最大レベルです');if(s.shards<c)return toast('虚空結晶が足りない');s.shards-=c;s.perma[id]=lv+1;save();render();toast(p.name+'を強化！')}
+function ascend(){
+ const g=ascendGain();if(g<=0)return;
+ const resetList='リセット：所持エネルギー・施設数・通常研究・今回の周回獲得量\n保持：虚空結晶・永久研究・施設専用強化・転生スキル・無限研究・キャラクター・装備・ストーリー・生涯記録';
+ if(!confirm('特異点 '+g+' 個を獲得して転生しますか？\n\n'+resetList+'\n\nこの操作は取り消せません。'))return;
+ const pg=dimensionParticleGain();const keep={shards:s.shards+g,dimensionParticles:(s.dimensionParticles||0)+pg,dimensionResearch:s.dimensionResearch,dimensionBosses:s.dimensionBosses,dimensionMaterials:s.dimensionMaterials,dimensionGear:s.dimensionGear,achievementClaims:s.achievementClaims,prestiges:(s.prestiges||0)+1,total:s.total,runTotal:0,clicks:s.clicks,last:Date.now(),best:s.best,characterData:s.characterData,activeChar:s.activeChar,equipment:s.equipment,boss:s.boss,chapter:s.chapter,ultimate:0,summonCount:s.summonCount,pitySSR:s.pitySSR,pitySR:s.pitySR,weaponType:s.weaponType,perma:s.perma,autoBuy:s.autoBuy,buyMode:s.buyMode,autoTap:s.autoTap,facilityUpgrades:s.facilityUpgrades,evolved:s.evolved,prestigeSkills:s.prestigeSkills,endless:s.endless,sessionEarned:0,sessionStarted:Date.now()};
+ s={...fresh(),...keep,energy:(keep.perma.reserve||0)*1000,rateMult:1+keep.shards*.1};
+ save();render();toast('特異点 '+g+' 個・次元粒子 '+pg+' 個を獲得。コアを再構築しました！');
+}
+$('ascendBtn').onclick=ascend;
+
+const facilityUpgradeDefs=[
+ {id:'drone',name:'ドローンAI最適化',desc:'採掘ドローンの基礎生産 ×1.5 / Lv.'},
+ {id:'extractor',name:'抽出コイル増幅',desc:'量子抽出機の基礎生産 ×1.5 / Lv.'},
+ {id:'reactor',name:'炉心再設計',desc:'暗黒炉の基礎生産 ×1.5 / Lv.'},
+ {id:'portal',name:'次元安定化',desc:'次元ゲートの基礎生産 ×1.5 / Lv.'},
+ {id:'star',name:'恒星圧縮技術',desc:'星喰い機関の基礎生産 ×1.5 / Lv.'}
+];
+const prestigeSkillDefs=[
+ {id:'autoTap',name:'自律タップ回路',desc:'オートタップ速度 +1回/秒 / Lv.（最大10）',base:3,max:10},
+ {id:'global',name:'虚空経済学',desc:'全施設生産 +10% / Lv.',base:5,max:30},
+ {id:'offline',name:'夢境演算',desc:'オフライン効率 +5% / Lv.（最大6）',base:6,max:6}
+];
+const endlessDefs=[
+ {id:'tap',name:'無限タップ理論',desc:'タップ出力 +10% / Lv.',base:250},
+ {id:'prod',name:'無限生産理論',desc:'全施設生産 +5% / Lv.',base:500},
+ {id:'offline',name:'無限稼働理論',desc:'オフライン効率 +1% / Lv.',base:1000}
+];
+function facilityUpgradeCost(id){return Math.ceil(10*Math.pow(1.85,s.facilityUpgrades[id]||0))}
+function buyFacilityUpgrade(id){let c=facilityUpgradeCost(id);if((s.facilityUpgrades[id]||0)>=25)return toast('この施設の強化上限です');if(s.shards<c)return toast('虚空結晶が足りない');s.shards-=c;s.facilityUpgrades[id]=(s.facilityUpgrades[id]||0)+1;save();render();toast('施設専用強化を取得！')}
+function prestigeSkillCost(x){return Math.ceil(x.base*Math.pow(1.75,s.prestigeSkills[x.id]||0))}
+function buyPrestigeSkill(id){let x=prestigeSkillDefs.find(q=>q.id===id);if(!x)return;let lv=s.prestigeSkills[id]||0,c=prestigeSkillCost(x);if(lv>=x.max)return toast('最大レベルです');if(s.shards<c)return toast('虚空結晶が足りない');s.shards-=c;s.prestigeSkills[id]=lv+1;save();render();toast(x.name+'を習得！')}
+function endlessCost(x){return Math.ceil(x.base*Math.pow(1.32,s.endless[x.id]||0))}
+function buyEndless(id){let x=endlessDefs.find(q=>q.id===id);if(!x)return;let lv=s.endless[id]||0,c=endlessCost(x);if(s.energy<c)return toast('エネルギーが足りない');s.energy-=c;s.endless[id]=lv+1;save();render();toast(x.name+' Lv.'+(lv+1))}
+function autoTapRate(){return s.autoTap?Math.min(10,1+(s.prestigeSkills.autoTap||0)):0}
+function updateV11(){
+ const f=$('facilityUpgradeList');if(f)f.innerHTML=facilityUpgradeDefs.map(x=>{let lv=s.facilityUpgrades[x.id]||0,c=facilityUpgradeCost(x);return `<div class="v11-row"><div><b>${x.name} · Lv.${lv}/25</b><small>${x.desc}</small></div><button onclick="buyFacilityUpgrade('${x.id}')" ${lv>=25||s.shards<c?'disabled':''}>${lv>=25?'MAX':fmt(c)+' 結晶'}</button></div>`}).join('');
+ const p=$('prestigeSkillList');if(p)p.innerHTML=prestigeSkillDefs.map(x=>{let lv=s.prestigeSkills[x.id]||0,c=prestigeSkillCost(x);return `<div class="v11-row"><div><b>${x.name} · Lv.${lv}${x.max?' / '+x.max:''}</b><small>${x.desc}</small></div><button onclick="buyPrestigeSkill('${x.id}')" ${lv>=x.max||s.shards<c?'disabled':''}>${lv>=x.max?'MAX':fmt(c)+' 結晶'}</button></div>`}).join('');
+ const e=$('endlessResearchList');if(e)e.innerHTML=endlessDefs.map(x=>{let lv=s.endless[x.id]||0,c=endlessCost(x);return `<div class="v11-row"><div><b>${x.name} · Lv.${lv}</b><small>${x.desc}<br>次の研究：${fmt(c)} エネルギー</small></div><button onclick="buyEndless('${x.id}')" ${s.energy<c?'disabled':''}>研究</button></div>`}).join('');
+ const rate=production(),tapRate=s.tap*(1+s.research.hands)*(1+s.perma.tap*.5)*(1+(s.endless.tap||0)*.1)*(1+(s.dimensionResearch.tap||0)*.2)*dimensionGearBonus('edge')*researchTreeMultipliers().tap*activeCharacter().tap;
+ const stats=$('v11Stats');if(stats)stats.innerHTML=`<div class="v11-grid"><div class="v11-stat"><b>${fmt(rate)}</b><small>毎秒生産 / 秒</small></div><div class="v11-stat"><b>${fmt(tapRate)}</b><small>手動タップ出力</small></div><div class="v11-stat"><b>${fmt(rate*3600)}</b><small>1時間予測生産</small></div><div class="v11-stat"><b>${fmt(s.sessionEarned||0)}</b><small>今回セッション獲得量</small></div></div><div class="v11-row"><div><b>オートタップ</b><small>${s.autoTap?'稼働中 · '+autoTapRate()+'回/秒':'停止中'}</small></div><button onclick="toggleAutoTap()">${s.autoTap?'OFFにする':'ONにする'}</button></div>`;
+}
+function toggleAutoTap(){s.autoTap=!s.autoTap;save();render();toast('オートタップ '+(s.autoTap?'ON':'OFF'))}
+
+// StoreKit 2 bridge contract: the native iOS host and backend must verify transactions.
+// This static GitHub Pages build intentionally does not grant paid currency by itself.
+const paidProducts=[
+ {id:'com.voidcore.crystals.small',name:'結晶パック S',amount:500,detail:'少量の結晶で序盤の永久強化をサポート'},
+ {id:'com.voidcore.crystals.medium',name:'結晶パック M',amount:1800,detail:'施設強化と転生スキルをまとめて解放'},
+ {id:'com.voidcore.crystals.large',name:'結晶パック L',amount:5000,detail:'長期プレイ向けの大容量結晶パック'}
+];
+function renderStore(){
+ const host=$('storeProducts');if(!host)return;
+ host.innerHTML=paidProducts.map(p=>`<div class="v12-store-card"><h3>${p.name}</h3><p>${p.detail}</p><div class="v12-price">✧ ${p.amount.toLocaleString('ja-JP')} 虚空結晶</div><p>商品ID：${p.id}</p><button disabled>iOS StoreKit・決済サーバー連携待ち</button></div>`).join('');
+ const restore=$('restorePurchases');if(restore)restore.disabled=true;
+}
+
+function overdriveCost(){return Math.ceil(2500*Math.pow(3.2,s.overdriveLevel||0))}
+function activateOverdrive(){
+ if(Date.now()<s.overdriveUntil)return toast('オーバードライブ発動中');
+ if((s.overdriveCharge||0)<100)return toast('チャージが足りません');
+ s.overdriveCharge=0;s.overdriveUntil=Date.now()+(30+(s.overdriveLevel||0)*5)*1000;s.overdriveUses=(s.overdriveUses||0)+1;
+ save();render();toast('CORE OVERDRIVE 起動！');
+}
+function upgradeOverdrive(){
+ const cost=overdriveCost();
+ if((s.overdriveLevel||0)>=10)return toast('炉心強化は最大レベルです');
+ if(s.energy<cost)return toast('エネルギーが足りません');
+ s.energy-=cost;s.overdriveLevel=(s.overdriveLevel||0)+1;save();render();toast('炉心レベル '+s.overdriveLevel+' に強化！');
+}
+function renderOverdrive(){
+ const charge=Math.min(100,Math.max(0,s.overdriveCharge||0)),active=Date.now()<s.overdriveUntil;
+ $('overdriveBar').style.width=charge+'%';
+ $('overdriveCharge').textContent='チャージ '+charge.toFixed(1)+'%';
+ $('overdriveState').textContent=active?'発動中 · '+Math.ceil((s.overdriveUntil-Date.now())/1000)+'秒':'充填中';
+ $('overdriveActivate').disabled=active||charge<100;
+ $('overdriveActivate').textContent=active?'ブースト発動中':charge>=100?'オーバードライブ起動':'チャージ中…';
+ $('overdriveUpgrade').disabled=(s.overdriveLevel||0)>=10||s.energy<overdriveCost();
+ $('overdriveUpgrade').textContent=(s.overdriveLevel||0)>=10?'炉心 MAX':'炉心強化 Lv.'+(s.overdriveLevel||0)+' → '+((s.overdriveLevel||0)+1)+' · '+fmt(overdriveCost());
+ $('overdriveDetail').textContent='炉心Lv.'+(s.overdriveLevel||0)+' / 10 · 発動効果：全生産 ×'+(2+(s.overdriveLevel||0)*.5).toFixed(1)+' · '+(30+(s.overdriveLevel||0)*5)+'秒 · 累計起動 '+(s.overdriveUses||0)+'回。チャージは時間経過と生産活動で蓄積。';
+}
+function claimAchievement(index){
+ const ownedTotal=Object.values(s.owned).reduce((a,b)=>a+b,0),evolvedTotal=Object.values(s.evolved).reduce((a,b)=>a+b,0);
+ const ach=[['初採掘',s.clicks>=1,1],['自動化の始まり',ownedTotal>=1,2],['機械文明',ownedTotal>=25,4],['大いなる蓄積',s.total>=100000,5],['百万の残響',s.total>=1000000,10],['進化の証',evolvedTotal>=1,8],['特異点',s.prestiges>=1,5],['永劫の旅人',s.prestiges>=5,15],['創世の設計者',s.prestiges>=10,30],['連打の極み',s.clicks>=1000,8]];
+ const a=ach[index];if(!a||!a[1]||s.achievementClaims.includes(index))return toast('まだ受け取れません');s.achievementClaims.push(index);s.shards+=a[2];save();render();toast(a[0]+'：虚空結晶 '+a[2]+' 個を獲得！');
+}
+function render(){
+ renderCharacters();renderOverdrive();renderSynergies();renderResearchTree();renderAscensionFacilities();renderDimensionResearch();
+ $('energy').textContent=fmt(s.energy);$('rate').textContent='+'+fmt(production())+' / 秒';$('tapPower').textContent=fmt(s.tap*(1+s.research.hands)*(1+s.perma.tap*.5)*researchTreeMultipliers().tap);$('total').textContent=fmt(s.total);$('level').textContent=1+s.prestiges;
+ $('shards').textContent=fmt(s.shards);$('dimensionParticles').textContent=fmt(s.dimensionParticles||0);$('dimensionGainInfo').textContent='今回の転生で獲得できる粒子：'+fmt(dimensionParticleGain())+' · 次元粒子は転生後も保持';$('multiplier').textContent='全生産 ×'+s.rateMult.toFixed(2);
+ $('units').innerHTML=units.map(u=>{let n=s.buyMode==='max'?maxAffordable(u):Number(s.buyMode||1),c=n?bulkCost(u,n):cost(u),aff=n>0&&s.energy>=c,lv=milestoneLevel(s.owned[u.id]+(s.evolved[u.id]||0)*100),labels=['通常','10台','25台','50台','100台','250台','500台','1000台'];const evo=s.evolved[u.id]||0,ec=evolutionCost(u),canEvo=s.owned[u.id]>=100&&s.energy>=ec&&evo<5;return `<div class="item"><div class="item-icon">${u.icon}</div><div class="item-info"><b>${u.name} <span class="pill">×${s.owned[u.id]}</span> <span class="pill">EVO ${evo}/5</span></b><small>${u.desc}<br>+${fmt(u.rate)} / 秒 · 次の価格 ${fmt(cost(u))}</small><span class="v10-milestone">${labels[lv]} · 生産 ×${milestoneMult(s.owned[u.id]).toFixed(2)}</span><button class="v17-evolve" ${canEvo?'':'disabled'} onclick="evolveFacility('${u.id}')">${evo>=5?'最終進化済み':'進化 · 施設100台 + '+fmt(ec)+' ENERGY'}</button></div><button class="buy" ${aff?'':'disabled'} onclick="buyUnit('${u.id}')">${n?('×'+n):'不足'}<br>${n?fmt(c):''}</button></div>`}).join('');
+ $('research').innerHTML=research.map(r=>{let c=rCost(r),aff=s.energy>=c;return `<div class="item"><div class="item-icon">${r.icon}</div><div class="item-info"><b>${r.name} <span class="pill">Lv.${s.research[r.id]}</span></b><small>${r.desc}<br>価格 ${fmt(c)}</small></div><button class="buy" ${aff?'':'disabled'} onclick="buyResearch('${r.id}')">研究</button></div>`}).join('');
+$('milestoneSummary').innerHTML=units.map(u=>`<div class="v10-statline"><span>${u.name} ×${s.owned[u.id]}</span><b>生産 ×${milestoneMult(s.owned[u.id]+(s.evolved[u.id]||0)*100).toFixed(2)}</b></div>`).join('');
+$('buyModeControls').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.buyMode===String(s.buyMode)));
+$('autoBuyToggle').classList.toggle('active',s.autoBuy);$('autoBuyToggle').textContent='自動購入：'+(s.autoBuy?'ON':'OFF');$('autoBuyStatus').textContent=s.autoBuy?'購入可能な施設を毎秒チェック':'停止中';
+$('permanentUpgrades').innerHTML=permanentDefs.map(p=>{let lv=s.perma[p.id]||0,c=permanentCost(p),max=lv>=p.max;return `<div class="v10-upgrade"><b>${p.name} · Lv.${lv}/${p.max}</b><small>${p.desc}<br>次の強化：${max?'MAX':fmt(c)+' 結晶'}</small><button onclick="buyPermanent('${p.id}')" ${max||s.shards<c?'disabled':''}>${max?'最大レベル':'強化する'}</button></div>`}).join('');
+ let g=ascendGain(),goal=1000000*Math.pow(g+1,2);const runNow=Math.max(0,s.runTotal||0),nextTier=(g+1)*(g+1)*1000000,currentTier=g*g*1000000,segment=Math.max(1,nextTier-currentTier),tierProgress=Math.max(0,Math.min(100,(runNow-currentTier)/segment*100));
+ $('prestigeRun').textContent=fmt(runNow);$('prestigeNext').textContent=fmt(nextTier);
+ $('ascendInfo').textContent=g>0?'今回の周回で '+g+' 個の虚空結晶を獲得できます。転生すると施設・通常研究・所持エネルギーがリセットされ、永久強化とキャラクター進行は保持されます。':'あと '+fmt(Math.max(0,1000000-runNow))+' エネルギーで初回転生できます。転生報酬は周回獲得量に応じて増加します。';
+ $('ascendBar').style.width=tierProgress+'%';$('ascendBtn').disabled=g<=0;$('ascendBtn').textContent=g>0?'転生して '+g+' 結晶を獲得':'まだ到達していない';
+ $('statClicks').textContent=fmt(s.clicks);$('statUnits').textContent=fmt(Object.values(s.owned).reduce((a,b)=>a+b,0));$('statPrestige').textContent=s.prestiges;
+ const ownedTotal=Object.values(s.owned).reduce((a,b)=>a+b,0),evolvedTotal=Object.values(s.evolved).reduce((a,b)=>a+b,0);
+ const ach=[['初採掘','コアを1回タップ',s.clicks>=1,1,'◉'],['自動化の始まり','施設を1台購入',ownedTotal>=1,2,'⌁'],['機械文明','施設を合計25台所有',ownedTotal>=25,4,'▦'],['大いなる蓄積','生涯獲得100,000',s.total>=100000,5,'✧'],['百万の残響','生涯獲得1,000,000',s.total>=1000000,10,'✦'],['進化の証','施設を初めて進化',evolvedTotal>=1,8,'⬡'],['特異点','初めて再構築する',s.prestiges>=1,5,'◇'],['永劫の旅人','転生を5回達成',s.prestiges>=5,15,'∞'],['創世の設計者','転生を10回達成',s.prestiges>=10,30,'✺'],['連打の極み','累計1000回タップ',s.clicks>=1000,8,'⚡']];
+ $('achievements').innerHTML=ach.map((a,i)=>{let claimed=s.achievementClaims.includes(i);return `<div class="item"><div class="item-icon" style="opacity:${a[2]?1:.35}">${a[4]}</div><div class="item-info"><b>${a[0]} ${claimed?'✓':a[2]?'★':'🔒'}</b><small>${a[1]} · 報酬 ${a[3]} 虚空結晶 ${claimed?'· 受取済み':''}</small></div><button class="buy" onclick="claimAchievement(${i})" ${!a[2]||claimed?'disabled':''}>${claimed?'受取済み':a[2]?'受け取る':'未達成'}</button></div>`}).join('');
+ const ranks=[['コア観測者',0],['裂界探索者',1],['特異点研究者',3],['虚空支配者',5],['永劫の設計者',10],['創世の超越者',20]];let rankIndex=0;for(let i=0;i<ranks.length;i++)if(s.prestiges>=ranks[i][1])rankIndex=i;let nextRank=ranks[rankIndex+1];$('prestigeRank').textContent='『'+ranks[rankIndex][0]+'』';$('prestigeRankProgress').textContent=nextRank?`次の階級「${nextRank[0]}」まであと ${nextRank[1]-s.prestiges} 回`:'最高階級に到達';
+ let tapCost=Math.ceil(25*Math.pow(2.8,Math.log2(s.tap)));$('tapUpgrade').textContent=fmt(tapCost)+' ◆';$('tapUpgrade').disabled=s.energy<tapCost;$('tapUpgradeDesc').textContent='タップ出力を2倍にする';
+ renderStore();
+ updateV11();
+}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));$(b.dataset.screen).classList.add('active');document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));render()});
+$('saveBtn').onclick=()=>{save();toast('セーブしました')};
+$('resetBtn').onclick=()=>{if(confirm('全てのセーブデータを削除します。よろしいですか？')){s=fresh();save();render();toast('データをリセットしました')}};
+let offlineCapHours=12+(s.perma.offline||0)*12+(activeCharacter().offline||0)+(characterSkillLevel('idle')?2:0);
+let away=Math.max(0,Math.min(offlineCapHours*3600,(Date.now()-(s.last||Date.now()))/1000));
+if(away>5){let efficiency=Math.min(1,.7+(s.perma.offline||0)*.1+(s.prestigeSkills.offline||0)*.05+(s.endless.offline||0)*.01),earned=production()*away*efficiency;gain(earned);$('offline').style.display='block';$('offline').innerHTML=`✦ おかえりなさい！<br>${Math.floor(away/60)}分間の放置で <b>+${fmt(earned)} エネルギー</b> を獲得しました。<br>稼働効率 ${Math.floor(efficiency*100)}% · 上限 ${offlineCapHours}時間`;}
+$('offlineInfo').textContent='現在の放置上限 '+offlineCapHours+'時間 · オフライン効率 '+Math.floor(Math.min(1,.7+(s.perma.offline||0)*.1+(s.prestigeSkills.offline||0)*.05+(s.endless.offline||0)*.01)*100)+'%';
+let last=Date.now();setInterval(()=>{let now=Date.now(),dt=Math.min(5,(now-last)/1000);last=now;let p=production()*dt;if(p>0)gain(p);s.overdriveCharge=Math.min(100,(s.overdriveCharge||0)+dt*(0.22+Math.log10(Math.max(1,production()))*0.12));
+ if(s.autoTap){s.autoTapCarry+=autoTapRate()*dt;let taps=Math.floor(s.autoTapCarry);if(taps>0){s.autoTapCarry-=taps;let c=activeCharacter(),v=s.tap*(1+s.research.hands)*(1+s.perma.tap*.5)*(1+(s.endless.tap||0)*.1)*c.tap*(characterSkillLevel('tap')?1.25:1);gain(v*taps);s.clicks+=taps;s.ultimate=Math.min(100,s.ultimate+taps*(c.id==='seraphina'?3.6:3));}}
+ if(s.autoBuy){let a=units.map(u=>({u,c:cost(u)})).filter(x=>s.energy>=x.c).sort((x,y)=>x.c-y.c);if(a.length){s.energy-=a[0].c;s.owned[a[0].u.id]++;}}
+ render();if(now-s.last>5000)save()},1000);
+$('overdriveActivate').onclick=activateOverdrive;$('overdriveUpgrade').onclick=upgradeOverdrive;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});window.addEventListener('pagehide',save);render();
+
+
+$('luminaTalk').onclick=()=>{
+ const c=activeCharacter(),box=$('luminaDialog');
+ box.textContent=c.quote[Math.floor(Math.random()*c.quote.length)];
+ box.classList.toggle('show',true);
+};
+
+
+// v1.3 cloud save adapter. Configure the Supabase project URL and anon key below.
+// Never put a service-role key or payment secret in this client-side file.
+const CLOUD_CONFIG={url:'https://YOUR-PROJECT.supabase.co',anonKey:'YOUR_SUPABASE_ANON_KEY'};
+let cloudClient=null,cloudUser=null;
+const cloudReady=()=>!!(window.supabase&&CLOUD_CONFIG.url.startsWith('https://')&&!CLOUD_CONFIG.url.includes('YOUR-PROJECT')&&CLOUD_CONFIG.anonKey&&!CLOUD_CONFIG.anonKey.includes('YOUR_SUPABASE'));
+function accountMessage(t){const el=$('accountStatus');if(el)el.textContent=t}
+function cloudMessage(t){const el=$('cloudStatus');if(el)el.textContent=t}
+function refreshAccountUI(){
+ const logged=!!cloudUser;
+ ['cloudUpload','cloudDownload','cloudCheck','accountLogout','savePlayerName','publishScore','refreshLeaderboard'].forEach(id=>{const el=$(id);if(el)el.disabled=!logged});
+ if(logged)accountMessage('ログイン中：'+cloudUser.email+' / Player ID: '+cloudUser.id);
+ else accountMessage(cloudReady()?'未ログイン':'未接続：Supabase URLとAnon Keyの設定が必要です。');
+}
+function initCloud(){
+ if(!cloudReady()){refreshAccountUI();cloudMessage('クラウド設定待ち。ローカル保存とJSONバックアップは利用できます。');return}
+ cloudClient=window.supabase.createClient(CLOUD_CONFIG.url,CLOUD_CONFIG.anonKey);
+ cloudClient.auth.getSession().then(({data,error})=>{
+  if(error){accountMessage('認証状態の取得に失敗：'+error.message);return}
+  cloudUser=data.session?.user||null;refreshAccountUI();
+ });
+ cloudClient.auth.onAuthStateChange((_event,session)=>{cloudUser=session?.user||null;refreshAccountUI()});
+}
+async function signUp(){
+ if(!cloudClient)return accountMessage('クラウド設定が完了していません');
+ const email=$('accountEmail').value.trim(),password=$('accountPassword').value;
+ if(!email||password.length<8)return accountMessage('メールアドレスと8文字以上のパスワードを入力してください');
+ const {data,error}=await cloudClient.auth.signUp({email,password});
+ accountMessage(error?'登録エラー：'+error.message:(data.session?'登録・ログインしました':'確認メールを送信しました。メール内のリンクを確認してください。'));
+}
+async function signIn(){
+ if(!cloudClient)return accountMessage('クラウド設定が完了していません');
+ const {data,error}=await cloudClient.auth.signInWithPassword({email:$('accountEmail').value.trim(),password:$('accountPassword').value});
+ if(error)return accountMessage('ログインエラー：'+error.message);
+ cloudUser=data.user;refreshAccountUI();await checkCloudSave(true);
+}
+async function signOut(){
+ if(!cloudClient)return;
+ const {error}=await cloudClient.auth.signOut();
+ if(error)accountMessage('ログアウトエラー：'+error.message);
+ cloudUser=null;refreshAccountUI();cloudMessage('ログアウトしました。端末内のセーブは残ります。');
+}
+async function resetCloudPassword(){
+ if(!cloudClient)return accountMessage('クラウド設定が完了していません');
+ const email=$('accountEmail').value.trim();if(!email)return accountMessage('再設定メールを送るメールアドレスを入力してください');
+ const {error}=await cloudClient.auth.resetPasswordForEmail(email);
+ accountMessage(error?'送信エラー：'+error.message:'パスワード再設定メールを送信しました。');
+}
+function exportLocalSave(){
+ const payload={app:'VOID_CORE',schema:13,exportedAt:new Date().toISOString(),save:s};
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='VOID_CORE_backup_'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url);
+ cloudMessage('バックアップを書き出しました。安全な場所に保管してください。');
+}
+function importLocalSave(file){
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const data=JSON.parse(reader.result);
+   if(data.app!=='VOID_CORE'||!data.save||typeof data.save!=='object')throw new Error('VOID COREのバックアップではありません');
+   if(!confirm('現在の端末セーブをバックアップ内容で置き換えます。先に現在のデータをバックアップしましたか？'))return;
+   localStorage.setItem('voidCoreSave',JSON.stringify(data.save));location.reload();
+  }catch(e){cloudMessage('読み込み失敗：'+e.message)}
+ };
+ reader.readAsText(file);
+}
+async function checkCloudSave(offerRestore=false){
+ if(!cloudClient||!cloudUser)return cloudMessage('先にログインしてください');
+ const {data,error}=await cloudClient.from('player_saves').select('save_data,updated_at').eq('user_id',cloudUser.id).maybeSingle();
+ if(error)return cloudMessage('クラウド確認エラー：'+error.message);
+ if(!data)return cloudMessage('クラウドセーブはまだありません。現在の端末から保存できます。');
+ const cloudDate=new Date(data.updated_at),localDate=new Date(s.last||0);
+ cloudMessage('クラウド更新：'+cloudDate.toLocaleString()+' / 端末更新：'+localDate.toLocaleString());
+ if(offerRestore&&cloudDate>localDate&&confirm('クラウドのセーブの方が新しいようです。クラウドデータを読み込みますか？現在の端末データは置き換わります。')){
+  if(!data.save_data||data.save_data.app!=='VOID_CORE')return cloudMessage('クラウドデータ形式が不正です');
+  localStorage.setItem('voidCoreSave',JSON.stringify(data.save_data.save));location.reload();
+ }
+}
+async function uploadCloudSave(){
+ if(!cloudClient||!cloudUser)return cloudMessage('先にログインしてください');
+ const {data:old,error:readError}=await cloudClient.from('player_saves').select('updated_at').eq('user_id',cloudUser.id).maybeSingle();
+ if(readError)return cloudMessage('既存データ確認エラー：'+readError.message);
+ if(old?.updated_at&&!confirm('クラウドの既存セーブを現在の端末データで上書きします。続行しますか？'))return;
+ const payload={app:'VOID_CORE',schema:13,save:s};
+ const {error}=await cloudClient.from('player_saves').upsert({user_id:cloudUser.id,save_data:payload,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+ cloudMessage(error?'保存エラー：'+error.message:'クラウドに保存しました：'+new Date().toLocaleString());
+}
+async function downloadCloudSave(){
+ if(!cloudClient||!cloudUser)return cloudMessage('先にログインしてください');
+ const {data,error}=await cloudClient.from('player_saves').select('save_data,updated_at').eq('user_id',cloudUser.id).maybeSingle();
+ if(error)return cloudMessage('復元エラー：'+error.message);
+ if(!data)return cloudMessage('クラウドセーブがありません');
+ if(!confirm('この端末のセーブをクラウドデータで置き換えます。先に端末バックアップを保存してください。'))return;
+ if(data.save_data?.app!=='VOID_CORE'||!data.save_data.save)return cloudMessage('クラウドデータ形式が不正です');
+ localStorage.setItem('voidCoreSave',JSON.stringify(data.save_data.save));location.reload();
+}
+$('accountSignup').onclick=signUp;$('accountLogin').onclick=signIn;$('accountLogout').onclick=signOut;$('accountResetPassword').onclick=resetCloudPassword;
+$('cloudUpload').onclick=uploadCloudSave;$('cloudDownload').onclick=downloadCloudSave;$('cloudCheck').onclick=()=>checkCloudSave(false);
+$('localExport').onclick=exportLocalSave;
+$('localImport').onclick=()=>$('backupFile').click();
+$('backupFile').onchange=e=>{if(e.target.files?.[0])importLocalSave(e.target.files[0]);e.target.value=''};
+$('localDelete').onclick=()=>{if(confirm('この端末のVOID COREセーブを完全に削除します。バックアップはありますか？')){localStorage.removeItem('voidCoreSave');location.reload()}};
+
+// v1.4 profile and leaderboard. Scores are explicitly experimental/client-reported.
+function leaderboardMessage(t){const el=$('leaderboardStatus');if(el)el.textContent=t}
+function profileMessage(t){const el=$('profileStatus');if(el)el.textContent=t}
+function cleanPlayerName(v){return String(v||'').trim().replace(/\s+/g,' ')}
+async function loadProfile(){
+ if(!cloudClient||!cloudUser)return;
+ const {data,error}=await cloudClient.from('player_profiles').select('display_name').eq('user_id',cloudUser.id).maybeSingle();
+ if(error){profileMessage('プロフィール取得エラー：'+error.message);return}
+ if(data?.display_name)$('playerName').value=data.display_name;
+ profileMessage(data?'現在のプレイヤー名：'+data.display_name:'プレイヤー名を設定してください。');
+}
+async function saveProfile(){
+ if(!cloudClient||!cloudUser)return profileMessage('先にログインしてください');
+ const name=cleanPlayerName($('playerName').value);
+ if(name.length<2||name.length>18)return profileMessage('プレイヤー名は2〜18文字で入力してください。');
+ if(!/^[\p{L}\p{N}_\- .]+$/u.test(name))return profileMessage('使用できない文字が含まれています。');
+ const {error}=await cloudClient.from('player_profiles').upsert({user_id:cloudUser.id,display_name:name,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+ profileMessage(error?'保存エラー：'+error.message:'プレイヤー名を保存しました。');
+}
+function formatBoardScore(n){
+ n=Number(n)||0;
+ if(n>=1e12)return (n/1e12).toFixed(2)+'T';
+ if(n>=1e9)return (n/1e9).toFixed(2)+'B';
+ if(n>=1e6)return (n/1e6).toFixed(2)+'M';
+ if(n>=1e3)return (n/1e3).toFixed(2)+'K';
+ return Math.floor(n).toLocaleString();
+}
+async function publishScore(){
+ if(!cloudClient||!cloudUser)return leaderboardMessage('先にログインしてください');
+ const name=cleanPlayerName($('playerName').value);
+ if(name.length<2||name.length>18)return leaderboardMessage('先に2〜18文字のプレイヤー名を保存してください');
+ const {error:profileError}=await cloudClient.from('player_profiles').upsert({user_id:cloudUser.id,display_name:name,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+ if(profileError)return leaderboardMessage('プロフィール保存エラー：'+profileError.message);
+ const score=Math.max(0,Number(s.total)||0),ascensions=Math.max(0,Number(s.ascensions)||0);
+ const {error}=await cloudClient.from('leaderboard_scores').upsert({user_id:cloudUser.id,lifetime_energy:score,singularities:ascensions,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+ leaderboardMessage(error?'スコア更新エラー：'+error.message:'スコアを送信しました。ランキングを更新してください。');
+}
+async function refreshLeaderboard(){
+ if(!cloudClient||!cloudUser)return leaderboardMessage('先にログインしてください');
+ leaderboardMessage('ランキングを読み込み中…');
+ const {data,error}=await cloudClient.from('leaderboard_public').select('display_name,lifetime_energy,singularities').order('lifetime_energy',{ascending:false}).limit(50);
+ if(error){leaderboardMessage('ランキング取得エラー：'+error.message+'（SQLセットアップを確認）');return}
+ const root=$('leaderboardList');root.replaceChildren();
+ if(!data?.length){root.innerHTML='<div class="v14-empty">ランキングデータはまだありません。</div>';leaderboardMessage('ランキングは空です。最初のスコアを登録できます。');return}
+ data.forEach((x,i)=>{
+  const row=document.createElement('div');row.className='v14-rank';
+  const rank=document.createElement('div');rank.className='v14-medal';rank.textContent=String(i+1).padStart(2,'0');
+  const name=document.createElement('div');name.className='v14-player';name.textContent=x.display_name||'Unknown';
+  const score=document.createElement('div');score.className='v14-score';score.textContent=formatBoardScore(x.lifetime_energy);
+  row.append(rank,name,score);root.append(row);
+ });
+ leaderboardMessage('上位'+data.length+'人を表示中。累計エネルギー順。');
+}
+$('savePlayerName').onclick=saveProfile;
+$('publishScore').onclick=publishScore;
+$('refreshLeaderboard').onclick=refreshLeaderboard;
+const priorRefresh=refreshAccountUI;
+refreshAccountUI=function(){priorRefresh();if(cloudUser&&cloudClient){loadProfile().catch(()=>{});}};
+
+initCloud();
+
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
